@@ -1,0 +1,803 @@
+{
+  "captured_at_utc": "2026-12-20T19:39:24.982783+00:00",
+  "mermaid_graph": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\tclassify_query(classify_query)\n\tfetch_news(fetch_news)\n\tweb_search(web_search)\n\tverify_and_filter(verify_and_filter)\n\thandle_fallback(handle_fallback)\n\tgenerate_response(generate_response)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> classify_query;\n\tclassify_query -.-> fetch_news;\n\tclassify_query -.-> generate_response;\n\tclassify_query -.-> web_search;\n\tfetch_news -.-> handle_fallback;\n\tfetch_news -.-> verify_and_filter;\n\tfetch_news -.-> web_search;\n\thandle_fallback --> generate_response;\n\tverify_and_filter -.-> generate_response;\n\tverify_and_filter -.-> handle_fallback;\n\tweb_search -.-> generate_response;\n\tweb_search -.-> handle_fallback;\n\tweb_search -.-> verify_and_filter;\n\tgenerate_response --> __end__;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n",
+  "scenarios": {
+    "technology_news": {
+      "prompt": "Give me the latest verified technology news headlines today.",
+      "options": {
+        "selected_category": "technology"
+      },
+      "output": {
+        "answer": "Here are the latest verified technology news headlines:\n\n- **AI Bots Making Phone Calls**: AI bots are increasingly taking over phone calls for humans, but experts warn of potential risks. [Read more](https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss) (BBC Technology)\n\n- **Tragic Death Linked to Exam Pressure**: The death of study coach Lee Jin-woo raises concerns about the intense pressure of exams on South Korean students. [Read more](https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss) (BBC Technology)\n\n- **James Bond Game Sequel Announced**: A sequel to the James Bond game is in development, promising to continue the story from \"First Light.\" [Read more](https://www.bbc.co.uk/news/articles/cxlyllyzmj93o?at_medium=RSS&at_campaign=rss) (BBC Technology)\n\n- **Surge in Cyber-Attacks**: A significant increase in cyber-attacks has been reported, affecting various services and major brands. [Read more](https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss) (BBC Technology)\n\n- **PBS Station Data Loss Incident**: Nine PBS faced a major setback after losing access to 50TB of data due to issues with its cloud service provider. [Read more](https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/) (Ars Technica)\n\n- **Rise of Payment Card Skimming Attacks**: New stealthier methods of payment card skimming are emerging, with over 100 e-commerce sites reported to be affected recently. [Read more](https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/) (Ars Technica)\n\nThese articles highlight key themes such as the growing influence of AI, the pressures faced by students, cybersecurity threats, and the evolving landscape of digital commerce.",
+        "intent": "news",
+        "category": "technology",
+        "search_query": "latest verified technology news headlines",
+        "articles": [
+          {
+            "title": "I asked an AI bot to make my phone calls. Here's what happened",
+            "url": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Technology",
+            "domain": "bbc.co.uk",
+            "category": "technology",
+            "published_at": "2026-12-20T00:40:33+00:00",
+            "summary": "AI bots are making phone calls on behalf of humans in their millions - but there's a warning.",
+            "provider": "rss:BBC Technology",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "His stunning exam results sparked suspicions of AI cheating - then he was found dead",
+            "url": "https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Technology",
+            "domain": "bbc.co.uk",
+            "category": "technology",
+            "published_at": "2026-12-19T23:05:29+00:00",
+            "summary": "Study coach Lee Jin-woo's death casts a spotlight on the huge role exams play in determining young Koreans' futures.",
+            "provider": "rss:BBC Technology",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "007 will return - James Bond game sequel revealed to be in the works",
+            "url": "https://www.bbc.co.uk/news/articles/cxlyllyzmj93o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Technology",
+            "domain": "bbc.co.uk",
+            "category": "technology",
+            "published_at": "2026-12-18T18:08:57+00:00",
+            "summary": "The studio's boss Hakan Abrak said the game will be a continuation of First Light in \"many ways\".",
+            "provider": "rss:BBC Technology",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "We have never seen this many cyber-attacks. This is why they're happening",
+            "url": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Technology",
+            "domain": "bbc.co.uk",
+            "category": "technology",
+            "published_at": "2026-12-18T16:25:48+00:00",
+            "summary": "There has been an explosion in hacking in the last two months, hitting services and big brands alike.",
+            "provider": "rss:BBC Technology",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "PBS station learned \u201cimportant lessons\u201d after losing access to 50TB of data",
+            "url": "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
+            "source": "Ars Technica",
+            "domain": "arstechnica.com",
+            "category": "technology",
+            "published_at": "2026-12-18T22:55:08+00:00",
+            "summary": "Nine PBS couldn't access the data after its cloud service provider ghosted it.",
+            "provider": "rss:Ars Technica",
+            "credibility_score": 0.93,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "A new era of meaner, stealthier payment card skimming attacks is dawning",
+            "url": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/",
+            "source": "Ars Technica",
+            "domain": "arstechnica.com",
+            "category": "technology",
+            "published_at": "2026-12-18T17:23:52+00:00",
+            "summary": "A raft of reports document that more than 100 sites have been infected in recent weeks.",
+            "provider": "rss:Ars Technica",
+            "credibility_score": 0.93,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          }
+        ],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": false,
+        "fallback_reason": null,
+        "provider_traces": [
+          {
+            "provider": "rss:Ars Technica",
+            "status": "ok",
+            "latency_ms": 223.9,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:The Verge",
+            "status": "ok",
+            "latency_ms": 228.2,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:BBC Technology",
+            "status": "ok",
+            "latency_ms": 247.1,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:TechCrunch",
+            "status": "ok",
+            "latency_ms": 252.8,
+            "item_count": 10,
+            "error": null
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "verify_and_filter",
+          "generate_response"
+        ],
+        "total_latency_ms": 7953.2,
+        "warnings": [],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "finance_news": {
+      "prompt": "Give me the latest verified finance and stock market news today.",
+      "options": {
+        "selected_category": "finance"
+      },
+      "output": {
+        "answer": "Here are the latest verified finance and stock market news updates:\n\n- **Dividend Investing Outperforms S&P 500**: Dividend-paying stocks have significantly outperformed the S&P 500 this year. Investors are encouraged to consider these stocks for robust returns and steady income in 2027. [Read more here](https://www.cnbc.com/2026/12/20/dividend-stocks-to-watch-2027.html) (CNBC).\n\n- **AI Chip Export Control Bills Passed**: The Senate has approved bills aimed at controlling AI chip exports amid a scandal involving Nvidia. These bills will now move to the House for consideration. [Read more here](https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html) (CNBC).\n\nThese updates highlight key trends in dividend investing and regulatory actions affecting the tech sector, particularly in AI and semiconductor industries. If you need more details or specific information, feel free to ask!",
+        "intent": "news",
+        "category": "finance",
+        "search_query": "latest verified finance and stock market news",
+        "articles": [
+          {
+            "title": "Iran bans sale of GTA 6 over violence and nudity",
+            "url": "https://www.bbc.co.uk/news/articles/ckddd77d0769o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-20T09:37:08+00:00",
+            "summary": "The country's gaming regulator says it also features \"unconventional relationships\" unsuitable for children.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Cartel of building firms overcharged for schools and hospitals, regulator says",
+            "url": "https://www.bbc.co.uk/news/articles/c9n70004py6ko?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T12:20:42+00:00",
+            "summary": "An illegal cartel in the construction industry rigged bids for public projects, the Competition and Markets Authority has found.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Huge demand for Grand Theft Auto VI drives up shop sales",
+            "url": "https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T10:28:56+00:00",
+            "summary": "Black Friday discounts also helped to boost demand, and sales volumes rose 0.3% in November from the previous month.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Why some cyclists run red lights - and what could stop them",
+            "url": "https://www.bbc.co.uk/news/articles/c6kgrr3kxl47o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T00:01:55+00:00",
+            "summary": "What the evidence tell us about how best to tackle it - including a potential role for behavioural science.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Dividend investing trounced the S&P 500 this year. Here's your income shopping list for 2027",
+            "url": "https://www.cnbc.com/2026/12/20/dividend-stocks-to-watch-2027.html",
+            "source": "CNBC Top News",
+            "domain": "cnbc.com",
+            "category": "finance",
+            "published_at": "2026-12-20T12:45:45+00:00",
+            "summary": "Dividend-paying stocks can offer robust returns and solid portfolio income to cushion market bumps.",
+            "provider": "rss:CNBC Top News",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+            "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
+            "source": "CNBC Top News",
+            "domain": "cnbc.com",
+            "category": "finance",
+            "published_at": "2026-12-20T19:06:43+00:00",
+            "summary": "The bill includes language from the closely watched AI Overwatch Act, Chip Security Act and MATCH Act",
+            "provider": "rss:CNBC Top News",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          }
+        ],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": false,
+        "fallback_reason": null,
+        "provider_traces": [
+          {
+            "provider": "rss:MarketWatch",
+            "status": "ok",
+            "latency_ms": 117.8,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:BBC Business",
+            "status": "ok",
+            "latency_ms": 208.3,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:CNBC Top News",
+            "status": "ok",
+            "latency_ms": 363.8,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:CNBC Finance",
+            "status": "ok",
+            "latency_ms": 378.7,
+            "item_count": 10,
+            "error": null
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "verify_and_filter",
+          "generate_response"
+        ],
+        "total_latency_ms": 5172.3,
+        "warnings": [],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "sports_news": {
+      "prompt": "What are the top verified sports news headlines today?",
+      "options": {
+        "selected_category": "sports"
+      },
+      "output": {
+        "answer": "Here are the top verified sports news headlines today:\n\n- **England's Victory Over South Africa**: Despite winning the first Test in Johannesburg, England captain Joe Root states that the team is still \"miles off\" from their best performance. [BBC Sport](https://www.bbc.co.uk/sport/cricket/articles/cmkggw12wrzpo?at_medium=RSS&at_campaign=rss)\n\n- **Manchester United at the Bottom**: Manchester United finds themselves at the bottom of the Premier League table this Christmas, raising questions about the implications of this position historically. [BBC Sport](https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o?at_medium=RSS&at_campaign=rss)\n\n- **Everton's Struggles**: David Moyes has expressed concerns about the desire of his Everton players as they continue to struggle, following a defeat to Nottingham Forest that extends their winless streak. [BBC Sport](https://www.bbc.co.uk/sport/football/articles/c6399kvl4re1o?at_medium=RSS&at_campaign=rss)\n\n- **Tottenham's Progress in WSL**: Tottenham Hotspur is making significant progress in the Women's Super League, closing in on the top three, while Manchester United seeks to bolster their forward line after a recent defeat. [BBC Sport](https://www.bbc.co.uk/sport/football/articles/cm7003e48ed6o?at_medium=RSS&at_campaign=rss)\n\n- **Crystal Palace's Late Collapse**: Crystal Palace faced another late setback, conceding a late equalizer against Sunderland and losing striker Jean-Philippe Mateta to injury. [BBC Sport](https://www.bbc.co.uk/sport/football/articles/c9m22nxnnl0eo?at_medium=RSS&at_campaign=rss)\n\n- **Drake London Injured**: Atlanta Falcons wide receiver Drake London suffered a concussion during the game against the Commanders and was ruled out in the second quarter. [ESPN](https://www.espn.com/nfl/story/_/id/50839214/falcons-wr-drake-london-suffers-concussion-commanders)\n\nThese headlines reflect key themes of team struggles, injuries, and significant moments in both football and cricket.",
+        "intent": "news",
+        "category": "sports",
+        "search_query": "top verified sports news headlines today",
+        "articles": [
+          {
+            "title": "England still 'miles off' despite SA win - Root",
+            "url": "https://www.bbc.co.uk/sport/cricket/articles/cmkggw12wrzpo?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Sport",
+            "domain": "bbc.co.uk",
+            "category": "sports",
+            "published_at": "2026-12-20T17:47:56+00:00",
+            "summary": "England captain Joe Root says his team are still \u201cmiles off\u201d, despite an impressive victory over South Africa in the first Test in Johannesburg.",
+            "provider": "rss:BBC Sport",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Man Utd bottom of the table at Christmas - what does history tell us?",
+            "url": "https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Sport",
+            "domain": "bbc.co.uk",
+            "category": "sports",
+            "published_at": "2026-12-20T18:53:52+00:00",
+            "summary": "Manchester United are bottom of the Premier League at Christmas - but what does history tell us about the significance of the festive table?",
+            "provider": "rss:BBC Sport",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Moyes questions desire as Everton's season continues to drift",
+            "url": "https://www.bbc.co.uk/sport/football/articles/c6399kvl4re1o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Sport",
+            "domain": "bbc.co.uk",
+            "category": "sports",
+            "published_at": "2026-12-20T17:50:14+00:00",
+            "summary": "David Moyes questions desire of Everton as they slip to defeat at Nottingham Forest to extend their winless run.",
+            "provider": "rss:BBC Sport",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Spurs make WSL strides as Man Utd seek forward power",
+            "url": "https://www.bbc.co.uk/sport/football/articles/cm7003e48ed6o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Sport",
+            "domain": "bbc.co.uk",
+            "category": "sports",
+            "published_at": "2026-12-20T18:12:52+00:00",
+            "summary": "Tottenham have taken big strides as they close in the Women's Super League's top three - and Manchester United are determined to match them, despite defeat when they met on Sunday.",
+            "provider": "rss:BBC Sport",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Another collapse and a worrying injury - Palace rue latest costly finale",
+            "url": "https://www.bbc.co.uk/sport/football/articles/c9m22nxnnl0eo?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Sport",
+            "domain": "bbc.co.uk",
+            "category": "sports",
+            "published_at": "2026-12-20T19:13:16+00:00",
+            "summary": "Crystal Palace suffer yet another late blow in their fight for survival, conceding a late equaliser at Sunderland and losing striker Jean-Philippe Mateta to injury.",
+            "provider": "rss:BBC Sport",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Falcons WR London suffers concussion against Commanders",
+            "url": "https://www.espn.com/nfl/story/_/id/50839214/falcons-wr-drake-london-suffers-concussion-commanders",
+            "source": "ESPN",
+            "domain": "espn.com",
+            "category": "sports",
+            "published_at": "2026-12-20T19:15:26+00:00",
+            "summary": "Falcons wide receiver Drake London was ruled out due to a concussion in the second quarter against the Commanders.",
+            "provider": "rss:ESPN",
+            "credibility_score": 0.93,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          }
+        ],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": false,
+        "fallback_reason": null,
+        "provider_traces": [
+          {
+            "provider": "rss:ESPN",
+            "status": "ok",
+            "latency_ms": 94.8,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:CBS Sports",
+            "status": "ok",
+            "latency_ms": 111.1,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:BBC Sport",
+            "status": "ok",
+            "latency_ms": 222.3,
+            "item_count": 10,
+            "error": null
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "verify_and_filter",
+          "generate_response"
+        ],
+        "total_latency_ms": 7724.8,
+        "warnings": [],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "general_query": {
+      "prompt": "Explain how Retrieval-Augmented Generation (RAG) reduces AI hallucinations.",
+      "options": {
+        "selected_category": "auto"
+      },
+      "output": {
+        "answer": "Retrieval-Augmented Generation (RAG) is a method that combines traditional retrieval techniques with generative models to enhance the accuracy and reliability of AI-generated content. Here's how it helps reduce AI hallucinations:\n\n### Key Points on RAG and AI Hallucinations:\n\n- **Definition of Hallucinations**: In AI, hallucinations refer to instances where the model generates information that is incorrect, fabricated, or nonsensical, often due to a lack of context or grounding in real data.\n\n- **Retrieval Mechanism**: RAG incorporates a retrieval step where the model fetches relevant information from a database or knowledge source before generating a response. This ensures that the generated content is based on actual data rather than solely on the model's training.\n\n- **Grounding in Real Data**: By using retrieved documents or snippets as a foundation for its responses, RAG helps anchor the generation process in verified information, reducing the likelihood of producing false or misleading content.\n\n- **Improved Contextual Understanding**: The retrieval component allows the model to access up-to-date and contextually relevant information, which enhances its understanding and ability to provide accurate answers.\n\n- **Feedback Loop**: The integration of retrieval and generation creates a feedback loop where the model can refine its outputs based on the retrieved data, leading to more coherent and factually correct responses.\n\n### Conclusion:\nOverall, RAG significantly mitigates the risk of hallucinations by ensuring that AI outputs are informed by real, relevant data, thus enhancing the reliability of AI-generated content. This approach is particularly valuable in applications requiring high accuracy, such as customer support, content creation, and information retrieval.",
+        "intent": "general",
+        "category": "general",
+        "search_query": "Explain how Retrieval-Augmented Generation (RAG) reduces AI hallucinations",
+        "articles": [],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": false,
+        "fallback_reason": null,
+        "provider_traces": [],
+        "node_path": [
+          "classify_query",
+          "generate_response"
+        ],
+        "total_latency_ms": 5555.9,
+        "warnings": [],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "hybrid_query": {
+      "prompt": "How do central bank interest rate decisions affect equity markets, and what is the latest finance news today?",
+      "options": {
+        "selected_category": "finance"
+      },
+      "output": {
+        "answer": "### How Central Bank Interest Rate Decisions Affect Equity Markets\n\nCentral bank interest rate decisions significantly influence equity markets through various channels:\n\n- **Cost of Borrowing**: Higher interest rates increase borrowing costs for companies, which can lead to reduced capital spending and lower earnings growth. This often results in a decline in stock prices, especially for growth-oriented companies that rely heavily on borrowing.\n  \n- **Investor Sentiment**: Rate hikes can signal a tightening monetary policy aimed at controlling inflation. This can lead to increased market volatility as investors reassess the risk and return profiles of equities.\n\n- **Discount Rates**: Higher interest rates raise the discount rate used in discounted cash flow models, which can lower the present value of future cash flows, leading to lower stock valuations.\n\n- **Sector Impact**: Different sectors react differently to interest rate changes. For example, financials may benefit from higher rates, while utilities and real estate may suffer due to their reliance on debt.\n\n### Latest Finance News\n\nHere are some of the latest updates in finance as of today:\n\n- **Japan's Interest Rate Hike**: The Bank of Japan has raised interest rates for the third time this year, marking the most hikes since 1989. This move is part of their strategy to control inflation ([BBC Business](https://www.bbc.co.uk/news/articles/c5y4jj91yrlyo?at_medium=RSS&at_campaign=rss)).\n\n- **Fed's Interest Rate Strategy**: The Federal Reserve is reconsidering how it communicates interest rate changes, potentially moving away from the \"dot plot\" method. This reflects ongoing adjustments in their approach to monetary policy ([CNBC Finance](https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html)).\n\n- **AI and Inflation**: New York Fed President John Williams stated that inflation driven by AI advancements may necessitate higher interest rates. This highlights the evolving economic landscape influenced by technology ([CNBC Finance](https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html)).\n\nThese developments underscore the interconnectedness of central bank policies and equity markets, as well as the broader economic implications of interest rate changes.",
+        "intent": "hybrid",
+        "category": "finance",
+        "search_query": "How do central bank interest rate decisions affect equity markets, and what is the latest finance news today?",
+        "articles": [
+          {
+            "title": "Why some cyclists run red lights - and what could stop them",
+            "url": "https://www.bbc.co.uk/news/articles/c6kgrr3kxl47o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T00:01:55+00:00",
+            "summary": "What the evidence tell us about how best to tackle it - including a potential role for behavioural science.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Japan lifts interest rate again, ending the year with most hikes since 1989",
+            "url": "https://www.bbc.co.uk/news/articles/c5y4jj91yrlyo?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T08:12:12+00:00",
+            "summary": "The move is the third time the BoJ has lifted borrowing costs this year as it grapples with controlling inflation.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Huge demand for Grand Theft Auto VI drives up shop sales",
+            "url": "https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss",
+            "source": "BBC Business",
+            "domain": "bbc.co.uk",
+            "category": "finance",
+            "published_at": "2026-12-18T10:28:56+00:00",
+            "summary": "Black Friday discounts also helped to boost demand, and sales volumes rose 0.3% in November from the previous month.",
+            "provider": "rss:BBC Business",
+            "credibility_score": 0.95,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "The Fed is rethinking how it signals interest rates. What could replace the \u2018dot plot\u2019?",
+            "url": "https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html",
+            "source": "CNBC Finance",
+            "domain": "cnbc.com",
+            "category": "finance",
+            "published_at": "2026-12-18T17:11:02+00:00",
+            "summary": "The central bank's famous \"dot plot\" faces an uncertain future.",
+            "provider": "rss:CNBC Finance",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Dec. 31 is the deadline to sign up for a bigger federal student loan autopay discount. Here\u2019s how to get it",
+            "url": "https://www.cnbc.com/2026/12/20/federal-student-loan-autopay-interest-rate-discount.html",
+            "source": "CNBC Top News",
+            "domain": "cnbc.com",
+            "category": "finance",
+            "published_at": "2026-12-20T14:30:01+00:00",
+            "summary": "Federal student loan borrowers have until Dec. 31 to sign up for autopay and benefit from a temporary 1 percentage point discount on their interest rate.",
+            "provider": "rss:CNBC Top News",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+            "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
+            "source": "CNBC Finance",
+            "domain": "cnbc.com",
+            "category": "finance",
+            "published_at": "2026-12-18T19:54:20+00:00",
+            "summary": "Williams told CNBC in a live interview that AI is creating demand in the economy that is driving up prices.",
+            "provider": "rss:CNBC Finance",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          }
+        ],
+        "filtered_out_count": 0,
+        "web_results": [
+          {
+            "title": "Central Banks, Inflation, and the Market Forces Shaping 2027 | E8 Markets Blog",
+            "url": "/go/v1/AaTRX32KhROvaygu1AHtEmUfKqdnkcgzEfBvWm6kgIhaXeH_9ECkALwt7E4dh-Sz1WHk88keoNJVdnpjtbRd1JGqNE-7ThRK3T4jDAjcDVaZYwuvF-cBo2woOigvrGHLng9V6N0HlUVmvwcMcWlxeAy6kloKJhscKY4pZTdKReUrNTOTXDmJZXpaOe8xk2qiGY4xrCt2RwIzMFf9vHiksv1SZr79iJz5N6Jhqph3HuUu5drOMjAl6sa2SmQbYu9uH598U1-X9V8cMgZBlSaACA",
+            "snippet": "2 days ago - Higher yields can support a currency by making its assets more attractive, but they can also pressure equities, especially high-growth\u2026",
+            "domain": "",
+            "provider": "duckduckgo",
+            "credibility_score": 0.45,
+            "credibility_tier": "Flagged - Low"
+          },
+          {
+            "title": "Fed interest rate decision December 2026: Live updates",
+            "url": "/go/v1/AaTRX32KhROvaygu1AHtEmUfKqdnkcgzEfBvWm6kgZ0nz_Fwk5WwzYWG-ldpcySY8ZLrzpF32w6Y6k5AuzyR3CDH39-adDvvd9B2EEI6sR0Gf4UQXSz8whw_dyEmFCF9LuFNj2yHWykV6s2s2MLoe8JFUxmu55V0HprKiogj1-MnXkhn-lNNpeacXr4_vC2ebWAL-1mtLKrlJNfMvY5N4MKymNmEGGZ7sftz34peiEpDODgCRA0Bu0IF6dONqZm1jPCxDA",
+            "snippet": "1 week ago - The Federal Reserve on Wednesday approved a widely expected interest rate hike and signaled it won't stop there as it continues its\u2026",
+            "domain": "",
+            "provider": "duckduckgo",
+            "credibility_score": 0.45,
+            "credibility_tier": "Flagged - Low"
+          },
+          {
+            "title": "How Do Changing Interest Rates Affect the Stock Market? | U.S. Bank",
+            "url": "/go/v1/AaTRX32KhROvaygu1AHtEmUfKqdnkcgzEfBvWm6kguDFsp7dtW8EaOoHX-6A6UxrPSUPtO7XGH28B8nluGZMwlW_s24yBZfks2t0c458Eh7Ae0JVJcL5DFg91SH_c9uC4moRS2Q2wZMOHaYsizH-8E_kSAiebD-MjWNWAnc-n9ILsWOLxjLuFAvq6xlnBWceQSbKExPzacAyYibXq6xr0E1v-m3WZe87kmBIgRUklJSu-mkJDw__AOZaET-ByQ8yRtQyHGuGGDvZp7j89q9hrvY3Ixt5jDeJhDLLyLmZvKwRxd713C8HOozc8X5_1D8A",
+            "snippet": "5 days ago - \u201cRising corporate earnings provide a foundation for higher stock prices, even with elevated inflation and interest rates,\u201d says Terry\u2026",
+            "domain": "",
+            "provider": "duckduckgo",
+            "credibility_score": 0.45,
+            "credibility_tier": "Flagged - Low"
+          },
+          {
+            "title": "What the Fed Interest Rate Decision Means for Stocks",
+            "url": "/go/v1/AaTRX32KhROvaygu1AHtEmUfKqdnkcgzEfBvWm6kg1MDvrKa3P1OxnxSLdYdFABOXVMqs0RR6qjHr5oBsozhyHFIGBrHl9pBG6Zr4JegXf63rHF8tPBMtLexbwXYiAAZJj-A7t9LVyBOLfkI1HrxnBBvBEZUcg48iNNUDSpt7SvumTJg1tmGfzBqWKdIp2H7w0XteZtkNRHCX-GlfdqcMWOA2_IeVo1pqDYJQ1MF",
+            "snippet": "2 weeks ago - Equity futures and European shares have already been drifting lower as traders wait for clarity, and gold has moved as investors try to\u2026",
+            "domain": "",
+            "provider": "duckduckgo",
+            "credibility_score": 0.45,
+            "credibility_tier": "Flagged - Low"
+          },
+          {
+            "title": "Global Markets Weekly Update",
+            "url": "/go/v1/AaTRX32KhROvaygu1AHtEmUfKqdnkcgzEfBvWm6khBvHaMxHW_eXlVPJO9k9CJwkXESdkxtAXYf2YbfPHHQ_DFRCVThV-mdjphEv5Xcdq1HVS3_vyv917rrK-3Mbdx20BrhUzqkUUPP-lJJ4hSos2j-pArs_AOUKYNTJSIwztR-ZVs6178SZarVY1nj22zuWK8WLbBGvdaXI0MMZSC40ObWmGL4D9uhA0dY-oN7zqOTusqdSS7OSSceLWbLCei7Rd_KSS1mjPw1TbDnLXdmA5GJtg90A",
+            "snippet": "3 days ago - Stronger-than-expected domestic business confidence provided a supportive backdrop, while markets reacted positively to the Bank of\u2026",
+            "domain": "",
+            "provider": "duckduckgo",
+            "credibility_score": 0.45,
+            "credibility_tier": "Flagged - Low"
+          }
+        ],
+        "fallback_used": false,
+        "fallback_reason": null,
+        "provider_traces": [
+          {
+            "provider": "rss:MarketWatch",
+            "status": "ok",
+            "latency_ms": 113.1,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:BBC Business",
+            "status": "ok",
+            "latency_ms": 206.2,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:CNBC Top News",
+            "status": "ok",
+            "latency_ms": 358.1,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "rss:CNBC Finance",
+            "status": "ok",
+            "latency_ms": 379.7,
+            "item_count": 10,
+            "error": null
+          },
+          {
+            "provider": "duckduckgo",
+            "status": "ok",
+            "latency_ms": 2653.3,
+            "item_count": 5,
+            "error": null
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "web_search",
+          "verify_and_filter",
+          "generate_response"
+        ],
+        "total_latency_ms": 10121.6,
+        "warnings": [],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "tier3_fallback": {
+      "prompt": "Latest technology news updates",
+      "options": {
+        "selected_category": "technology",
+        "simulate_news_failure": true,
+        "simulate_search_failure": false
+      },
+      "output": {
+        "answer": "Here are the latest updates in technology from verified sources:\n\n- **Reuters**: For comprehensive coverage of technology news from around the globe, you can visit their technology section [here](https://www.reuters.com/technology/).\n  \n- **WIRED**: This publication focuses on future trends and innovations in technology. They provide in-depth stories and analyses that shape the tech landscape. Check out their latest articles [here](https://www.wired.com/tag/technology/).\n\n- **Yahoo Finance**: They offer the latest news and expert analysis on major technology companies and trends. You can find their updates [here](https://finance.yahoo.com/topic/tech/).\n\nFor more detailed insights, you might want to explore these sources directly. If you have specific topics or areas of technology you're interested in, let me know!",
+        "intent": "news",
+        "category": "technology",
+        "search_query": "latest technology news updates",
+        "articles": [
+          {
+            "title": "Tech News | Today's Latest Technology News | Reuters",
+            "url": "https://www.reuters.com/technology/",
+            "source": "Reuters",
+            "domain": "reuters.com",
+            "category": "technology",
+            "published_at": "2026-12-18T19:40:02+00:00",
+            "summary": "Find latest technology news from every corner of the globe at Reuters.com, your online source for breaking international news coverage.",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.97,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Technology | Latest News, Photos & Videos | WIRED",
+            "url": "https://www.wired.com/tag/technology/",
+            "source": "Wired",
+            "domain": "wired.com",
+            "category": "technology",
+            "published_at": "2012-06-20T20:03:00+00:00",
+            "summary": "WIRED is obsessed with what comes next. Through rigorous investigations and game-changing reporting, we tell stories that don't just reflect the moment\u2014they help create it. When you look back in 10, 20, even 50 years, WIRED will be the publication that ...",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.91,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Latest Technology News and Reviews - Yahoo Finance",
+            "url": "https://finance.yahoo.com/topic/tech/",
+            "source": "Yahoo Finance",
+            "domain": "finance.yahoo.com",
+            "category": "technology",
+            "published_at": "2026-12-17T19:40:02+00:00",
+            "summary": "Yahoo Finance brings you the latest news and expert analysis of the biggest companies and trends in technology.",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.9,
+            "credibility_tier": "Tier 1 - Verified",
+            "credibility_flags": []
+          },
+          {
+            "title": "Technology News",
+            "url": "https://www.usnews.com/news/technology",
+            "source": "U.S. News & World Report",
+            "domain": "usnews.com",
+            "category": "technology",
+            "published_at": "2026-12-18T00:00:00+00:00",
+            "summary": "US News is a recognized leader in college, grad school, hospital, mutual fund, and car rankings. Track elected officials, research health conditions, and find news you can use in politics, business, health,",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.6,
+            "credibility_tier": "Tier 3 - Unverified",
+            "credibility_flags": [
+              "unverified_source"
+            ]
+          },
+          {
+            "title": "eWeek: Technology News for IT Professionals & Tech Buyers",
+            "url": "https://www.eweek.com/",
+            "source": "eWeek",
+            "domain": "eweek.com",
+            "category": "technology",
+            "published_at": "2026-12-18T00:00:00+00:00",
+            "summary": "Read about the latest IT news and trends from interviews and analysis of top innovators in the fields of IT, business, software, and more.",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.6,
+            "credibility_tier": "Tier 3 - Unverified",
+            "credibility_flags": [
+              "unverified_source"
+            ]
+          },
+          {
+            "title": "Innovation / Technology",
+            "url": "https://www.smithsonianmag.com/category/technology/",
+            "source": "Smithsonian Magazine",
+            "domain": "smithsonianmag.com",
+            "category": "technology",
+            "published_at": "2026-12-16T00:00:00+00:00",
+            "summary": "A diving whale revealed how existing technology makes it possible to monitor cetaceans swimming quietly across the seabed Eighteen-year-old Arya Satheesh created her award-winning Eco Purge to help address the global problem of plastic pollution",
+            "provider": "ddg_news_fallback",
+            "credibility_score": 0.6,
+            "credibility_tier": "Tier 3 - Unverified",
+            "credibility_flags": [
+              "unverified_source"
+            ]
+          }
+        ],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": true,
+        "fallback_reason": "Primary News API / RSS feeds returned no matching articles; falling back to live DuckDuckGo News search.",
+        "provider_traces": [
+          {
+            "provider": "news_pipeline",
+            "status": "error",
+            "latency_ms": 1.0,
+            "item_count": 0,
+            "error": "Simulated primary News API and RSS outage (fallback demonstration)."
+          },
+          {
+            "provider": "ddg_news_fallback",
+            "status": "ok",
+            "latency_ms": 293.5,
+            "item_count": 6,
+            "error": null
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "verify_and_filter",
+          "generate_response"
+        ],
+        "total_latency_ms": 4351.2,
+        "warnings": [
+          "Primary News API / RSS feeds returned no matching articles; falling back to live DuckDuckGo News search."
+        ],
+        "classifier_mode": "llm",
+        "llm_mode": "openai:gpt-4o-mini"
+      }
+    },
+    "total_outage_fallback": {
+      "prompt": "Latest sports news updates",
+      "options": {
+        "selected_category": "sports",
+        "simulate_news_failure": true,
+        "simulate_search_failure": true
+      },
+      "output": {
+        "answer": "### Real-Time News Temporarily Unavailable (Sports)\n\n**What happened:** All real-time news providers and web-news fallback were unavailable or returned no matching sports articles.\n\n**How NewsGenie protects you:** Rather than fabricating headlines or citing unverified sources, NewsGenie has switched to safe fallback mode.\n\n**Suggested next steps:**\n- Click **Refresh** or try again in a moment (cached feeds auto-recover on the next live fetch).\n- Broaden your query or switch categories (**Technology**, **Finance**, **Sports**, **General**).\n- If *Verified Sources Only* mode is enabled, try standard credibility filtering.\n- You can still ask general conceptual or evergreen questions right now!",
+        "intent": "news",
+        "category": "sports",
+        "search_query": "latest sports news updates",
+        "articles": [],
+        "filtered_out_count": 0,
+        "web_results": [],
+        "fallback_used": true,
+        "fallback_reason": "All real-time news providers and web-news fallback were unavailable or returned no matching sports articles.",
+        "provider_traces": [
+          {
+            "provider": "news_pipeline",
+            "status": "error",
+            "latency_ms": 1.0,
+            "item_count": 0,
+            "error": "Simulated primary News API and RSS outage (fallback demonstration)."
+          },
+          {
+            "provider": "ddg_news_fallback",
+            "status": "error",
+            "latency_ms": 1.0,
+            "item_count": 0,
+            "error": "Simulated DuckDuckGo News fallback outage."
+          }
+        ],
+        "node_path": [
+          "classify_query",
+          "fetch_news",
+          "handle_fallback",
+          "generate_response"
+        ],
+        "total_latency_ms": 1435.8,
+        "warnings": [
+          "Primary News API / RSS feeds returned no matching articles; falling back to live DuckDuckGo News search.",
+          "All real-time news providers and web-news fallback were unavailable or returned no matching sports articles."
+        ],
+        "classifier_mode": "llm",
+        "llm_mode": "safe_fallback"
+      }
+    }
+  }
+}
