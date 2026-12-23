@@ -8,6 +8,7 @@ A collection of end-to-end Generative AI and agentic AI applications.
 | :--- | :--- | :--- |
 | [`newsgenie/`](./newsgenie) | **NewsGenie – AI-Powered Information & News Assistant**: unified LangGraph chatbot for verified real-time news (Technology, Finance, Sports) and general Q&A with misinformation filtering and 4-tier fallback handling. | Python, LangGraph, OpenAI, NewsAPI/GNews/RSS, DuckDuckGo/Tavily, Streamlit |
 | [`banking-support-agent/`](./banking-support-agent) | **Banking Customer Support AI Agent**: multi-agent LangGraph workflow that classifies messages, thanks customers, opens tickets for problems and looks up ticket status, with an evaluation suite and prompt traces. Uses synthetic data only. | Python, LangGraph, OpenAI, SQLite, Streamlit |
+| [`insightforge/`](./insightforge) | **InsightForge – AI-Powered Business Intelligence Assistant**: LangChain RAG BI assistant with custom pandas + FAISS retriever, multi-turn conversation memory, `QAEvalChain` LLMOps evaluation, and interactive Plotly/Streamlit dashboards. | Python, LangChain, OpenAI, FAISS, Pandas, Plotly, Streamlit |
 
 ## Disclaimer
 
