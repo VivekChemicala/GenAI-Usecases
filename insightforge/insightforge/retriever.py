@@ -75,7 +75,8 @@ class BusinessIntelligenceRetriever(BaseRetriever):
             )
 
         total = float(filtered["Sales"].sum())
-        share = (total / self.summary.overall_stats["total_sales"]) * 100.0
+        overall_total = float(self.summary.overall_stats["total_sales"])
+        share = (total / overall_total) * 100.0 if overall_total != 0.0 else 0.0
         mean_val = float(filtered["Sales"].mean())
         median_val = float(filtered["Sales"].median())
         std_val = float(filtered["Sales"].std(ddof=1)) if len(filtered) > 1 else 0.0

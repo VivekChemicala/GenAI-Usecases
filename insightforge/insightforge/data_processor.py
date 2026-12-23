@@ -206,7 +206,7 @@ def compute_business_summary(df: pd.DataFrame) -> BusinessSummary:
         .sort_values("total_sales", ascending=False)
         .reset_index(drop=True)
     )
-    product["revenue_share_pct"] = (product["total_sales"] / total_sales) * 100.0
+    product["revenue_share_pct"] = (product["total_sales"] / total_sales) * 100.0 if total_sales != 0.0 else 0.0
 
     # Regional summary
     region = (
@@ -223,7 +223,7 @@ def compute_business_summary(df: pd.DataFrame) -> BusinessSummary:
         .sort_values("total_sales", ascending=False)
         .reset_index(drop=True)
     )
-    region["revenue_share_pct"] = (region["total_sales"] / total_sales) * 100.0
+    region["revenue_share_pct"] = (region["total_sales"] / total_sales) * 100.0 if total_sales != 0.0 else 0.0
 
     # Region x Product breakdown
     region_product = (
@@ -251,7 +251,7 @@ def compute_business_summary(df: pd.DataFrame) -> BusinessSummary:
         )
         .reset_index(drop=True)
     )
-    age_seg["revenue_share_pct"] = (age_seg["total_sales"] / total_sales) * 100.0
+    age_seg["revenue_share_pct"] = (age_seg["total_sales"] / total_sales) * 100.0 if total_sales != 0.0 else 0.0
     age_order = {label: i for i, label in enumerate(AGE_LABELS)}
     age_seg = age_seg.sort_values("Age_Group", key=lambda s: s.map(age_order)).reset_index(drop=True)
 
@@ -268,7 +268,7 @@ def compute_business_summary(df: pd.DataFrame) -> BusinessSummary:
         .sort_values("total_sales", ascending=False)
         .reset_index(drop=True)
     )
-    gender["revenue_share_pct"] = (gender["total_sales"] / total_sales) * 100.0
+    gender["revenue_share_pct"] = (gender["total_sales"] / total_sales) * 100.0 if total_sales != 0.0 else 0.0
 
     # Satisfaction tier segmentation
     sat = (
@@ -281,7 +281,7 @@ def compute_business_summary(df: pd.DataFrame) -> BusinessSummary:
         )
         .reset_index(drop=True)
     )
-    sat["revenue_share_pct"] = (sat["total_sales"] / total_sales) * 100.0
+    sat["revenue_share_pct"] = (sat["total_sales"] / total_sales) * 100.0 if total_sales != 0.0 else 0.0
 
     return BusinessSummary(
         row_count=len(df),
