@@ -178,6 +178,7 @@ def test_sensitive_numbers_never_reach_llm_or_logs(db, secret):
     ("My password is Hunter2!", "Hunter2"),
     ("password: correcthorse", "correcthorse"),
     ("password: lovely", "lovely"),
+    ("password: never and I still cannot log in", "never"),
     ("My password is: charming", "charming"),
     ("I changed my password to Blue42sky and it fails", "Blue42sky"),
     ("My password was swordfish.", "swordfish"),
