@@ -27,13 +27,16 @@ _TEXT_PASSWORD = re.compile(
 )
 
 _NUMBER = r"\d{3}[ -]?\d{3}"
-_LABELLED_TICKET = re.compile(
-    rf"(?:\btickets?\b\W*(?:(?:number|no|id|ref|reference|is|nos|numbers)\b\W*)*|#\s*)({_NUMBER})(?!\d)",
+_NOT_AMOUNT = r"(?!\d|\s*(?:dollars|rupees|usd|inr|euros|pounds)\b)"
+_LABEL_WORDS = r"\W*(?:(?:number|no|id|ref|reference|is|are|nos|numbers)\b\W*)*"
+_LABELLED_TICKET = re.compile(rf"(?:\bticket\b{_LABEL_WORDS}|#\s*)({_NUMBER})(?!\d)", re.IGNORECASE)
+_TICKET_LIST = re.compile(
+    rf"\btickets\b{_LABEL_WORDS}({_NUMBER}(?!\d)(?:(?:[\s,;&/+#]|\b(?:and|or|plus|ticket)\b)+{_NUMBER}{_NOT_AMOUNT})*)",
     re.IGNORECASE,
 )
 _BARE_TICKET = re.compile(
-    rf"(?<![\d$£€₹.,])(?<![$£€₹]\s)(?<!rs )(?<!rs\. )(?<!usd )(?<!inr )({_NUMBER})"
-    r"(?![\d%]|[.,]\d|\s*(?:dollars|rupees|usd|inr|euros|pounds)\b)",
+    rf"(?<![\d$£€₹.])(?:(?<=\d{{6}},)|(?<!,))(?<![$£€₹]\s)(?<!rs )(?<!rs\. )(?<!usd )(?<!inr )({_NUMBER})"
+    rf"(?!%|\.\d|,(?!\d{{6}}(?!\d))\d){_NOT_AMOUNT}",
     re.IGNORECASE,
 )
 
@@ -48,11 +51,11 @@ def redact(text: str) -> str:
 def extract_ticket_numbers(text: str) -> list[str]:
     """Return the 6-digit ticket numbers in a message, in order and without duplicates.
 
-    Bare numbers count only when none is labelled "ticket" or "#", or when a
-    labelled one is present as part of a list ("tickets 650932 and 412076").
-    Currency amounts are ignored.
+    A number counts when it is labelled "ticket" or "#", or is in a list that follows "tickets".
+    Bare numbers count only when no number is labelled. Currency amounts are ignored.
     """
-    labelled = _LABELLED_TICKET.findall(text)
-    is_list = re.search(r"\btickets\b", text, re.IGNORECASE)
-    found = _BARE_TICKET.findall(text) if not labelled or is_list else labelled
+    labelled = [(m.start(1), m[1]) for m in _LABELLED_TICKET.finditer(text)]
+    for match in _TICKET_LIST.finditer(text):
+        labelled += [(match.start(1) + m.start(), m[0]) for m in re.finditer(_NUMBER, match[1])]
+    found = [number for _, number in sorted(labelled)] or _BARE_TICKET.findall(text)
     return list(dict.fromkeys(re.sub(r"\D", "", number) for number in found))
