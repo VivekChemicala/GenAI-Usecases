@@ -101,6 +101,7 @@ def test_llm_outage_falls_back_to_rules(db):
 @pytest.mark.parametrize("message", [
     "Is ticket 412076 resolved yet? This is so frustrating.",
     "I'm annoyed. When will ticket 412076 be fixed?",
+    "This is so frustrating. Have you resolved ticket 412076?",
 ])
 def test_rules_treat_resolution_questions_as_status_requests(db, message):
     before = len(db.list_tickets())
