@@ -153,9 +153,9 @@ class InsightForgeAssistant:
         use_memory: bool = True,
     ) -> AssistantResponse:
         """Answer a business intelligence question using chained prompts, RAG, and memory."""
-        history = self.get_session_history(session_id)
+        history = self.get_session_history(session_id) if use_memory else None
         standalone_q = (
-            self._contextualize_question(question, history) if use_memory else question
+            self._contextualize_question(question, history) if history is not None else question
         )
         docs = self.retriever.invoke(standalone_q)
         context_str = self._format_context(docs)
@@ -165,7 +165,7 @@ class InsightForgeAssistant:
             answer = qa_chain.invoke(
                 {
                     "context": context_str,
-                    "chat_history": history.messages[-8:] if use_memory else [],
+                    "chat_history": history.messages[-8:] if history is not None else [],
                     "question": question,
                 }
             )
@@ -174,7 +174,7 @@ class InsightForgeAssistant:
             answer = self._synthesize_local_fallback(standalone_q, docs)
             mode = "local_statistical_fallback"
 
-        if use_memory:
+        if history is not None:
             history.add_user_message(question)
             history.add_ai_message(answer)
 
