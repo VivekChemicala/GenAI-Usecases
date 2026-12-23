@@ -1,0 +1,425 @@
+{
+  "description": "Synthetic, hand-labelled test messages. No real customer data. 'hard' cases include sarcasm, mixed sentiment, problems phrased as questions, mixed-language text and unusual ticket references.",
+  "cases": [
+    {
+      "id": "T01",
+      "message": "Thanks for getting my credit limit query answered so fast.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T02",
+      "message": "Thanks for sorting out my net banking login issue.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T03",
+      "message": "The agent who helped me set up my savings account was wonderful.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T04",
+      "message": "I love the new mobile app, it makes transfers so easy.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T05",
+      "message": "Great service at the Oak Street branch today.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T06",
+      "message": "Really appreciate how quickly you replaced my debit card.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T07",
+      "message": "Your support team was patient and explained my mortgage options clearly.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T08",
+      "message": "My loan was approved within a day. Excellent work!",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T09",
+      "message": "Just wanted to say the fraud team did an amazing job protecting my account.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T10",
+      "message": "Very happy with how my dispute was handled.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T11",
+      "message": "Kudos to Daniel in chat support, he fixed everything in minutes.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T12",
+      "message": "Opening an account online was smooth and simple.",
+      "expected_label": "positive_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T13",
+      "message": "I was dreading this call, but it turned out to be painless.",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T14",
+      "message": "Finally, a bank that actually listens!",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T15",
+      "message": "No complaints at all, everything has been working since your fix.",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T16",
+      "message": "My card was declined last week, but your team sorted it the same day. Brilliant.",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T17",
+      "message": "Can I just say how good your support team is?",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T18",
+      "message": "Ticket 271903 is all sorted now, thank you so much!",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T19",
+      "message": "Five stars from me.",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T20",
+      "message": "muchas gracias, the transfer issue is fixed now",
+      "expected_label": "positive_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "thanked"
+    },
+    {
+      "id": "T21",
+      "message": "I ordered a chequebook last month and it never came.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T22",
+      "message": "The mobile app keeps crashing every time I open it.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T23",
+      "message": "I have been charged an overdraft fee that I should not have been charged.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T24",
+      "message": "I waited on hold for an hour and then got disconnected.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T25",
+      "message": "My transfer failed but the money left my account.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T26",
+      "message": "This is the worst customer service I have ever had.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T27",
+      "message": "Your ATM kept my card and nobody at the branch could help.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T28",
+      "message": "My account has been locked for three days and I can't pay my rent.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T29",
+      "message": "The staff member at the branch was rude to me.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T30",
+      "message": "I am very disappointed with how my loan application was handled.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T31",
+      "message": "My salary deposit is missing from my account.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T32",
+      "message": "I reported a fraudulent transaction and nobody has contacted me.",
+      "expected_label": "negative_feedback",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T33",
+      "message": "Why is there a second monthly fee on my statement?",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T34",
+      "message": "Oh great, another outage on payday. Fantastic job.",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T35",
+      "message": "Thanks for the new card, but the PIN you sent does not work.",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T36",
+      "message": "I closed that account in March and I am still getting statements.",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T37",
+      "message": "Third time I'm writing about the same issue.",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T38",
+      "message": "The interest on my statement does not match what I was quoted.",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T39",
+      "message": "Could someone explain why my card gets declined everywhere?",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T40",
+      "message": "mera card abhi tak nahi aaya, very bad service",
+      "expected_label": "negative_feedback",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_created"
+    },
+    {
+      "id": "T41",
+      "message": "Could you tell me how ticket 650932 is going?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T42",
+      "message": "What is the status of ticket #412076?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T43",
+      "message": "Please look up ticket number 538214 for me.",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T44",
+      "message": "Any update on ticket 905467?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T45",
+      "message": "Has ticket 271903 been resolved yet?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T46",
+      "message": "Track ticket 412076",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T47",
+      "message": "I'd like to know where things stand with my ticket #538214.",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T48",
+      "message": "What is the status of ticket 111222?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_not_found"
+    },
+    {
+      "id": "T49",
+      "message": "Can you check ticket 999001 please?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_not_found"
+    },
+    {
+      "id": "T50",
+      "message": "Can you check the status of my ticket?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "ticket_number_needed"
+    },
+    {
+      "id": "T51",
+      "message": "What are your branch opening hours?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "unsupported_question"
+    },
+    {
+      "id": "T52",
+      "message": "How do I update my mailing address?",
+      "expected_label": "query",
+      "difficulty": "clear",
+      "expected_outcome": "unsupported_question"
+    },
+    {
+      "id": "T53",
+      "message": "650932?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T54",
+      "message": "I raised ticket 538214 two weeks ago and I'm fed up. What is happening with it?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T55",
+      "message": "Thanks for your help earlier. Is ticket 905467 done now?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T56",
+      "message": "Please check tickets 650932 and 412076.",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T57",
+      "message": "Sent $250000 last week and opened ticket 905467 about it. What's its status?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "status_returned"
+    },
+    {
+      "id": "T58",
+      "message": "I lost my ticket number, how can I find out what is going on with my case?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_number_needed"
+    },
+    {
+      "id": "T59",
+      "message": "What happens if I miss a credit card payment?",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "unsupported_question"
+    },
+    {
+      "id": "T60",
+      "message": "Ticket 6509 status please",
+      "expected_label": "query",
+      "difficulty": "hard",
+      "expected_outcome": "ticket_number_needed"
+    }
+  ]
+}
