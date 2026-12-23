@@ -22,7 +22,8 @@ _POSITIVE = re.compile(
 )
 _STATUS_REQUEST = re.compile(
     r"\b(status|check|track|update|progress|look up|where is|what['’]?s happening|any news)\b"
-    r"|\b(?:is|are|was|has|have|will)\b[^.?!]*\b(?:resolved|fixed|closed|sorted|completed?|finished|done)\b[^.?!]*\?",
+    r"|\b(?:is|are|was|has|have|will)\s+(?:my\s+|the\s+)?(?:tickets?|case|#?\s*\d{3}[ -]?\d{3})\b[^.?!]*"
+    r"\b(?:resolved|fixed|closed|sorted|completed?|finished|done)\b[^.?!]*\?",
     re.IGNORECASE,
 )
 _QUESTION = re.compile(

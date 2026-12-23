@@ -108,6 +108,11 @@ def test_rules_treat_resolution_questions_as_status_requests(db, message):
     assert len(db.list_tickets()) == before
 
 
+def test_rules_keep_complaints_that_mention_an_amount(db):
+    message = "Why was I charged twice for a completed transfer of 250000?"
+    assert SupportWorkflow(db).invoke(message).outcome == "ticket_created"
+
+
 def test_ticket_outage_does_not_claim_a_ticket_exists(db):
     result = SupportWorkflow(UnavailableTickets(db.path), None).invoke("My transfer failed.")
     assert (result.outcome, result.status, result.ticket_numbers) == ("ticket_creation_failed", "failed", [])
