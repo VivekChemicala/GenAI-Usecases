@@ -96,6 +96,9 @@ def load_sales_data(source: Path | str | BinaryIO | pd.DataFrame) -> pd.DataFram
         subset=["Sales", "Customer_Age", "Customer_Satisfaction", "Product", "Region", "Customer_Gender"]
     ).reset_index(drop=True)
 
+    if df.empty:
+        raise ValueError("Dataset contains no valid sales rows after parsing required columns.")
+
     df["Year"] = df["Date"].dt.year
     df["Quarter"] = df["Date"].dt.to_period("Q").astype(str)
     df["YearMonth"] = df["Date"].dt.to_period("M").astype(str)
