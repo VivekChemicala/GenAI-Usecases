@@ -83,7 +83,9 @@ def load_sales_data(source: Path | str | BinaryIO | pd.DataFrame) -> pd.DataFram
         )
 
     df = df.copy()
-    df["Date"] = pd.to_datetime(df["Date"], format="mixed", errors="coerce")
+    df["Date"] = pd.to_datetime(
+        df["Date"], format="mixed", utc=True, errors="coerce"
+    ).dt.tz_localize(None)
     df = df.dropna(subset=["Date", "Sales"]).reset_index(drop=True)
 
     df["Sales"] = pd.to_numeric(df["Sales"], errors="coerce")
