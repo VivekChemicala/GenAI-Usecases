@@ -50,8 +50,12 @@ class BusinessIntelligenceRetriever(BaseRetriever):
 
         products = self._match_longest_entities(q_lower, list(df["Product"].unique()))
         regions = self._match_longest_entities(q_lower, list(df["Region"].unique()))
-        years = sorted({int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", q_lower)})
         genders = self._match_longest_entities(q_lower, list(df["Customer_Gender"].unique()))
+
+        residual = q_lower
+        for entity in sorted(products + regions + genders, key=lambda c: len(str(c)), reverse=True):
+            residual = re.sub(rf"(?<!\w){re.escape(str(entity).lower())}(?!\w)", " ", residual)
+        years = sorted({int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", residual)})
 
         if not (products or regions or years or genders):
             return None
