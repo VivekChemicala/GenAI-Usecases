@@ -167,6 +167,8 @@ def test_sensitive_numbers_never_reach_llm_or_logs(db, secret):
 @pytest.mark.parametrize("text, secret", [
     ("My password is Hunter2!", "Hunter2"),
     ("password: correcthorse", "correcthorse"),
+    ("password: lovely", "lovely"),
+    ("My password is: charming", "charming"),
     ("I changed my password to Blue42sky and it fails", "Blue42sky"),
     ("My password was swordfish.", "swordfish"),
 ])
