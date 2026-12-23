@@ -55,6 +55,63 @@ def test_load_sales_data_rejects_missing_columns() -> None:
         load_sales_data(bad_df)
 
 
+def test_load_sales_data_mixed_dates_and_validation() -> None:
+    mixed_df = pd.DataFrame(
+        {
+            "Date": ["2024-01-01", "2024-01-02 14:30:00", "2024-01-03"],
+            "Product": ["Widget A", "Widget B", "   "],
+            "Region": ["North", "South", "East"],
+            "Sales": [100.0, 200.0, 50.0],
+            "Customer_Age": [30, 40, 25],
+            "Customer_Gender": ["Female", "Male", "Female"],
+            "Customer_Satisfaction": [4.0, 4.5, 3.5],
+        }
+    )
+    loaded = load_sales_data(mixed_df)
+    assert len(loaded) == 2
+    assert loaded["Sales"].sum() == pytest.approx(300.0)
+
+    empty_df = pd.DataFrame(columns=mixed_df.columns)
+    with pytest.raises(ValueError, match="no valid sales rows"):
+        load_sales_data(empty_df)
+
+
+def test_retriever_absent_year_overlapping_products_and_zero_revenue(local_settings: Settings) -> None:
+    edge_df = pd.DataFrame(
+        {
+            "Date": ["2023-05-01", "2023-06-01", "2024-05-01", "2024-06-01"],
+            "Product": ["Widget A", "Widget A Pro", "Widget A", "Widget A Pro"],
+            "Region": ["North", "North", "North", "North"],
+            "Sales": [100.0, -100.0, 200.0, -200.0],
+            "Customer_Age": [35, 42, 31, 45],
+            "Customer_Gender": ["Female", "Male", "Female", "Male"],
+            "Customer_Satisfaction": [4.0, 4.5, 4.1, 4.2],
+        }
+    )
+    edge_summary = compute_business_summary(edge_df)
+    assert edge_summary.overall_stats["total_sales"] == 0.0
+
+    kb = build_knowledge_base(edge_summary, local_settings, force_local=True)
+    retriever = BusinessIntelligenceRetriever(summary=edge_summary, knowledge_base=kb, k=3)
+
+    # Absent year -> 0 matching transactions, not all-years totals
+    absent_docs = retriever.invoke("North sales in 2025")
+    assert "0 matching transactions" in absent_docs[0].page_content
+
+    # Longer product name should not include shorter substring product
+    pro_docs = retriever.invoke("Sales for Widget A Pro in 2024")
+    assert "Product=['Widget A Pro']" in pro_docs[0].page_content
+    assert "Matching Transactions: 1" in pro_docs[0].page_content
+
+    # Local follow-up overrides prior year instead of combining both
+    assistant = InsightForgeAssistant(summary=edge_summary, settings=local_settings, knowledge_base=kb, force_local=True)
+    assistant.ask("How did North perform in 2023?", session_id="override-test")
+    follow = assistant.ask("What about 2024?", session_id="override-test")
+    assert "2024" in follow.standalone_question
+    assert "2023" not in follow.standalone_question
+    assert "Year=[2024]" in follow.retrieved_docs[0].page_content
+
+
 def test_business_summary_statistics(summary) -> None:
     s = summary.overall_stats
     assert s["total_sales"] > 0
