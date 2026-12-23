@@ -120,6 +120,10 @@ def test_rules_keep_complaints_that_mention_an_amount(db, message):
     assert SupportWorkflow(db).invoke(message).outcome == "ticket_created"
 
 
+def test_labelled_password_problem_opens_a_ticket(db):
+    assert SupportWorkflow(db).invoke("Password: not working").outcome == "ticket_created"
+
+
 def test_ticket_outage_does_not_claim_a_ticket_exists(db):
     result = SupportWorkflow(UnavailableTickets(db.path), None).invoke("My transfer failed.")
     assert (result.outcome, result.status, result.ticket_numbers) == ("ticket_creation_failed", "failed", [])
