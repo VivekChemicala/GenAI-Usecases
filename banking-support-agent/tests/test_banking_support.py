@@ -137,6 +137,23 @@ def test_sensitive_numbers_never_reach_llm_or_logs(db, secret):
     assert "650932" in redact("ticket 650932")
 
 
+@pytest.mark.parametrize("text, secret", [
+    ("My password is Hunter2!", "Hunter2"),
+    ("password: correcthorse", "correcthorse"),
+    ("I changed my password to Blue42sky and it fails", "Blue42sky"),
+    ("My password was swordfish.", "swordfish"),
+])
+def test_text_passwords_are_redacted(text, secret):
+    assert secret not in redact(text) and "[REDACTED]" in redact(text)
+
+
+@pytest.mark.parametrize("text", [
+    "My password is not working", "The password is wrong.", "I need a password reset", "password was reset twice",
+])
+def test_password_problems_are_not_redacted(text):
+    assert redact(text) == text
+
+
 def test_interactions_steps_and_stats_are_logged(db):
     result = SupportWorkflow(db, FakeLLM()).invoke("My card is missing.", "Asha")
     [row] = db.list_interactions()

@@ -16,6 +16,15 @@ _SECRET_CODE = re.compile(
     r"\b(otp|pin|cvv|passcode|password)\b(\s*(?:is|was|:|=|number|code)*\s*)(\d{3,8})(?!\d)",
     re.IGNORECASE,
 )
+_PASSWORD_LABEL = r"\b(password|passcode|passwd|pwd)\b"
+_TEXT_PASSWORD = re.compile(
+    _PASSWORD_LABEL + r"(\s*(?:(?:is|was)\b\s*[:=]?|[:=])\s*)"
+    r"(?![:=]|(?:not|no|now|never|still|also|always|being|wrong|incorrect|invalid|expired|locked|blocked|"
+    r"reset|rejected|declined|broken|missing|lost|forgotten|compromised|too|the|a|my)(?:[\s.,;!?]|$))"
+    r"(?!\[REDACTED\])\S+"
+    r"|" + _PASSWORD_LABEL + r"(\s+(?:(?:to|as|number|code)\s+)?)(?=\S*\d)(?=\S*[a-z])\S+",
+    re.IGNORECASE,
+)
 
 _NUMBER = r"\d{3}[ -]?\d{3}"
 _LABELLED_TICKET = re.compile(
@@ -32,7 +41,8 @@ _BARE_TICKET = re.compile(
 def redact(text: str) -> str:
     """Mask card, account and SSN-style numbers and secret codes before they are logged or sent."""
     text = _SENSITIVE_NUMBER.sub("[REDACTED]", text)
-    return _SECRET_CODE.sub(r"\1\2[REDACTED]", text)
+    text = _SECRET_CODE.sub(r"\1\2[REDACTED]", text)
+    return _TEXT_PASSWORD.sub(lambda m: "".join(filter(None, m.groups())) + "[REDACTED]", text)
 
 
 def extract_ticket_numbers(text: str) -> list[str]:
