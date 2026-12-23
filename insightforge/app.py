@@ -93,6 +93,13 @@ def main() -> None:
             st.session_state.session_id = f"streamlit-{uuid.uuid4().hex}"
         if "chat_messages" not in st.session_state:
             st.session_state.chat_messages = []
+        if st.session_state.get("active_df_key") != df_key:
+            st.session_state.active_df_key = df_key
+            st.session_state.chat_messages = []
+            st.session_state.pop("executive_brief", None)
+            st.session_state.pop("eval_report", None)
+            st.session_state.pop("pending_prompt", None)
+            st.session_state.session_id = f"streamlit-{uuid.uuid4().hex}"
 
         if st.button("Clear Conversation Memory", use_container_width=True):
             assistant.clear_memory(st.session_state.session_id)
