@@ -193,9 +193,17 @@ def test_only_approved_corrections_reach_the_classifier(db):
     db.save_feedback(first.interaction_id, helpful=False, corrected_label="negative_feedback")
     workflow.invoke("Hello")
     assert "My cheque bounced" not in llm.systems[-1]
-    db.set_correction_approved(first.interaction_id, True)
+    db.set_correction_approved(first.interaction_id, "negative_feedback", True)
     workflow.invoke("Hello")
     assert '"My cheque bounced" -> negative_feedback' in llm.systems[-1]
+
+
+def test_changed_correction_is_not_approved_unseen(db):
+    interaction_id = SupportWorkflow(db).invoke("My cheque bounced").interaction_id
+    db.save_feedback(interaction_id, helpful=False, corrected_label="negative_feedback")
+    db.save_feedback(interaction_id, helpful=False, corrected_label="positive_feedback")
+    db.set_correction_approved(interaction_id, "negative_feedback", True)
+    assert not db.approved_examples()
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s.name)
@@ -249,7 +257,7 @@ def test_app_keeps_approvals_made_in_another_session(app, tmp_path):
     db.save_feedback(interaction_id, helpful=False, corrected_label="negative_feedback")
 
     app.run()
-    db.set_correction_approved(interaction_id, True)
+    db.set_correction_approved(interaction_id, "negative_feedback", True)
     app.run()
     assert db.approved_examples() and app.checkbox[0].value
 

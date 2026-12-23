@@ -191,8 +191,8 @@ def tickets_tab(db: SupportDatabase) -> None:
         st.rerun()
 
 
-def save_approval(db: SupportDatabase, interaction_id: int, key: str) -> None:
-    db.set_correction_approved(interaction_id, st.session_state[key])
+def save_approval(db: SupportDatabase, interaction_id: int, corrected_label: str, key: str) -> None:
+    db.set_correction_approved(interaction_id, corrected_label, st.session_state[key])
 
 
 def logs_tab(db: SupportDatabase) -> None:
@@ -273,7 +273,7 @@ def logs_tab(db: SupportDatabase) -> None:
         st.checkbox(
             f"{plain(row['message'])} · {LABEL_NAMES[row['predicted_label']]} → "
             f"{LABEL_NAMES[row['corrected_label']]}",
-            key=key, on_change=save_approval, args=(db, row["interaction_id"], key),
+            key=key, on_change=save_approval, args=(db, row["interaction_id"], row["corrected_label"], key),
         )
 
 

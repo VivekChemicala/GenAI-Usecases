@@ -209,10 +209,12 @@ class SupportDatabase:
             "WHERE f.corrected_label IS NOT NULL AND f.corrected_label != i.label ORDER BY f.created_at DESC"
         )
 
-    def set_correction_approved(self, interaction_id: int, approved: bool) -> None:
+    def set_correction_approved(self, interaction_id: int, corrected_label: str, approved: bool) -> None:
+        """Update the approval, unless the correction has changed since the reviewer saw it."""
         with self._connect() as conn:
             conn.execute(
-                "UPDATE user_feedback SET approved = ? WHERE interaction_id = ?", (int(approved), interaction_id)
+                "UPDATE user_feedback SET approved = ? WHERE interaction_id = ? AND corrected_label = ?",
+                (int(approved), interaction_id, corrected_label),
             )
 
     def approved_examples(self, limit: int = 8) -> list[tuple[str, str]]:
