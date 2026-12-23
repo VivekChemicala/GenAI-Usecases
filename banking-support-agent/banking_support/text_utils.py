@@ -31,8 +31,9 @@ _NUMBER = r"\d{3}[ -]?\d{3}"
 _NOT_AMOUNT = r"(?!\d|\s*(?:dollars|rupees|usd|inr|euros|pounds)\b)"
 _LABEL_WORDS = r"\W*(?:(?:number|no|id|ref|reference|is|are|nos|numbers)\b\W*)*"
 _LABELLED_TICKET = re.compile(rf"(?:\bticket\b{_LABEL_WORDS}|#\s*)({_NUMBER})(?!\d)", re.IGNORECASE)
+_LIST_JOINER = r"(?:[\s,;&/+#]|\b(?:and|or|plus|also|then|as well as|ticket|number)\b)+"
 _TICKET_LIST = re.compile(
-    rf"\btickets\b{_LABEL_WORDS}({_NUMBER}(?!\d)(?:(?:[\s,;&/+#]|\b(?:and|or|plus|ticket)\b)+{_NUMBER}{_NOT_AMOUNT})*)",
+    rf"\btickets\b{_LABEL_WORDS}({_NUMBER}(?!\d)(?:{_LIST_JOINER}{_NUMBER}{_NOT_AMOUNT})*)",
     re.IGNORECASE,
 )
 _BARE_TICKET = re.compile(

@@ -141,6 +141,7 @@ def test_database_rejects_invalid_values(db):
     ("Check tickets 650932,412076", ["650932", "412076"]),
     ("tickets #650932, #412076, and 905467", ["650932", "412076", "905467"]),
     ("Are tickets 650932 and 412076 done? My branch code is 123456.", ["650932", "412076"]),
+    ("check tickets 650932 and also 412076", ["650932", "412076"]),
     ("650932,412076", ["650932", "412076"]),
     ("Check 650932 and 412076 tickets", ["650932", "412076"]),
     ("I sent 250,000 or 1,250000", []),
