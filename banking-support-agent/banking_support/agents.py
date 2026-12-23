@@ -57,7 +57,7 @@ EMPATHY_FALLBACK = "We understand how frustrating this must be."
 _UNSAFE_LINE = re.compile(r"\d|https?:|www\.|\brefund(?:ed)?\b|\bguarantee\w*|\bcompensat\w*", re.IGNORECASE)
 _MENTIONS_TICKET = re.compile(
     r"\b(?:tickets?|status|(?:my|the|this|that|our)\s+(?:\w+\s+)?(?:case|complaint|request))\b"
-    r"|\b(?:case|complaint|request)\s*(?:(?:number|no|id)\b\W*)?#?\d",
+    r"|\bcase\s*#?\d{3}|\b(?:case|complaint|request)\s*(?:#|(?:number|no|id)\b)\W*\d",
     re.IGNORECASE,
 )
 MAX_LINE_LENGTH = 240

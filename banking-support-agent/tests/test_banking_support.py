@@ -80,6 +80,7 @@ def test_query_returns_current_status(db):
     ("How is case 6509 coming along?", "ticket_number_needed"),
     ("What are your opening hours?", "unsupported_question"),
     ("What documents do I need to request a debit card?", "unsupported_question"),
+    ("Can I request 2 debit cards?", "unsupported_question"),
     ("Who do I call in case I lose my card?", "unsupported_question"),
 ])
 def test_query_without_a_known_ticket(db, message, outcome):
