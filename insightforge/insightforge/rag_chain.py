@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 import re
 from typing import Any
@@ -43,10 +44,12 @@ class InsightForgeAssistant:
         knowledge_base: KnowledgeBase | None = None,
         k: int = 4,
         force_local: bool = False,
+        max_sessions: int = 128,
     ) -> None:
         self.summary = summary
         self.settings = settings
         self.force_local = force_local or (not settings.has_openai_key)
+        self.max_sessions = max(1, max_sessions)
         self.knowledge_base = knowledge_base or build_knowledge_base(
             summary=summary,
             settings=settings,
@@ -57,7 +60,7 @@ class InsightForgeAssistant:
             knowledge_base=self.knowledge_base,
             k=k,
         )
-        self._sessions: dict[str, InMemoryChatMessageHistory] = {}
+        self._sessions: OrderedDict[str, InMemoryChatMessageHistory] = OrderedDict()
         self._llm: Any = None
 
         if not self.force_local:
@@ -70,8 +73,12 @@ class InsightForgeAssistant:
             )
 
     def get_session_history(self, session_id: str = "default") -> InMemoryChatMessageHistory:
-        if session_id not in self._sessions:
-            self._sessions[session_id] = InMemoryChatMessageHistory()
+        if session_id in self._sessions:
+            self._sessions.move_to_end(session_id)
+            return self._sessions[session_id]
+        while len(self._sessions) >= self.max_sessions:
+            self._sessions.popitem(last=False)
+        self._sessions[session_id] = InMemoryChatMessageHistory()
         return self._sessions[session_id]
 
     def clear_memory(self, session_id: str = "default") -> None:
