@@ -232,3 +232,20 @@ def test_app_handles_a_message_and_scenarios(app):
     app = _click(app, "Run")
     assert not app.exception
     assert any("scenarios behaved as expected" in m.value for m in app.markdown)
+
+
+def test_app_keeps_approvals_made_in_another_session(app, tmp_path):
+    db = SupportDatabase(tmp_path / "app.db")
+    interaction_id = SupportWorkflow(db).invoke("My cheque bounced").interaction_id
+    db.save_feedback(interaction_id, helpful=False, corrected_label="negative_feedback")
+
+    app.run()
+    db.set_correction_approved(interaction_id, True)
+    app.run()
+    assert db.approved_examples() and app.checkbox[0].value
+
+    app.checkbox[0].uncheck().run()
+    assert not db.approved_examples() and not app.checkbox[0].value
+    app.checkbox[0].check().run()
+    assert db.approved_examples() and app.checkbox[0].value
+    assert not app.exception

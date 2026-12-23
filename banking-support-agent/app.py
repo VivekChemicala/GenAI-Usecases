@@ -191,6 +191,10 @@ def tickets_tab(db: SupportDatabase) -> None:
         st.rerun()
 
 
+def save_approval(db: SupportDatabase, interaction_id: int, key: str) -> None:
+    db.set_correction_approved(interaction_id, st.session_state[key])
+
+
 def logs_tab(db: SupportDatabase) -> None:
     interactions = db.list_interactions()
     if not interactions:
@@ -263,13 +267,14 @@ def logs_tab(db: SupportDatabase) -> None:
     if not corrections:
         st.markdown("No corrections yet.")
     for row in corrections:
-        approved = st.checkbox(
+        # The database is the source of truth, so other sessions' approvals are shown, not overwritten.
+        key = f"approve_{row['interaction_id']}_{row['corrected_label']}"
+        st.session_state[key] = bool(row["approved"])
+        st.checkbox(
             f"{plain(row['message'])} · {LABEL_NAMES[row['predicted_label']]} → "
             f"{LABEL_NAMES[row['corrected_label']]}",
-            value=bool(row["approved"]), key=f"approve_{row['interaction_id']}_{row['corrected_label']}",
+            key=key, on_change=save_approval, args=(db, row["interaction_id"], key),
         )
-        if approved != bool(row["approved"]):
-            db.set_correction_approved(row["interaction_id"], approved)
 
 
 def show_evaluation(results: dict[str, Any]) -> None:
