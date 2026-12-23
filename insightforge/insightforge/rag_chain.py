@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 from typing import Any
 
 from langchain_core.chat_history import InMemoryChatMessageHistory
@@ -84,6 +85,28 @@ class InsightForgeAssistant:
             sections.append(f"[Source {idx}: {dim}]\n{doc.page_content}")
         return "\n\n".join(sections)
 
+    def _strip_overridden_filters(self, prior_text: str, new_question: str) -> str:
+        """Remove filter tokens from prior context when overridden by the new follow-up."""
+        df = self.summary.raw_df
+        new_lower = new_question.lower()
+        cleaned = prior_text
+
+        if re.search(r"\b(?:19|20)\d{2}\b", new_lower):
+            cleaned = re.sub(r"\b(?:19|20)\d{2}\b", "", cleaned)
+
+        for col in ("Product", "Region", "Customer_Gender"):
+            candidates = list(df[col].unique())
+            if self.retriever._match_longest_entities(new_lower, candidates):
+                for val in sorted(candidates, key=lambda c: len(str(c)), reverse=True):
+                    cleaned = re.sub(
+                        rf"(?<!\w){re.escape(str(val))}(?!\w)",
+                        "",
+                        cleaned,
+                        flags=re.IGNORECASE,
+                    )
+
+        return re.sub(r"\s+", " ", cleaned).strip()
+
     def _contextualize_question(
         self,
         question: str,
@@ -92,10 +115,11 @@ class InsightForgeAssistant:
         if not history.messages:
             return question
         if self._llm is None:
-            # Local fallback: append last user topic for simple follow-up resolution
             prior_user_msgs = [m.content for m in history.messages if m.type == "human"]
             if prior_user_msgs and len(question.split()) <= 8:
-                return f"{question} (context: {prior_user_msgs[-1]})"
+                prior_ctx = self._strip_overridden_filters(str(prior_user_msgs[-1]), question)
+                if prior_ctx:
+                    return f"{question} (context: {prior_ctx})"
             return question
 
         chain = CONTEXTUALIZE_QUESTION_PROMPT | self._llm | StrOutputParser()
