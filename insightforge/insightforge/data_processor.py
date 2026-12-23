@@ -89,7 +89,12 @@ def load_sales_data(source: Path | str | BinaryIO | pd.DataFrame) -> pd.DataFram
     df["Sales"] = pd.to_numeric(df["Sales"], errors="coerce")
     df["Customer_Age"] = pd.to_numeric(df["Customer_Age"], errors="coerce")
     df["Customer_Satisfaction"] = pd.to_numeric(df["Customer_Satisfaction"], errors="coerce")
-    df = df.dropna(subset=["Sales", "Customer_Age", "Customer_Satisfaction"]).reset_index(drop=True)
+    for cat_col in ("Product", "Region", "Customer_Gender"):
+        cleaned = df[cat_col].where(df[cat_col].notna(), "").astype(str).str.strip()
+        df[cat_col] = cleaned.replace("", np.nan)
+    df = df.dropna(
+        subset=["Sales", "Customer_Age", "Customer_Satisfaction", "Product", "Region", "Customer_Gender"]
+    ).reset_index(drop=True)
 
     df["Year"] = df["Date"].dt.year
     df["Quarter"] = df["Date"].dt.to_period("Q").astype(str)
