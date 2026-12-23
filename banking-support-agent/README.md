@@ -45,6 +45,8 @@ pytest
 
 ## Streamlit App
 
+The app has no sign-in and uses your OpenAI key, so it only accepts connections from your own machine by default. Add authentication before you host it for others.
+
 | Tab | Contents |
 | :--- | :--- |
 | Support chat | Chat, agent path, classification, database action, prompt traces and a helpfulness vote |
