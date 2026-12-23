@@ -19,8 +19,9 @@ _SECRET_CODE = re.compile(
 _PASSWORD_LABEL = r"\b(password|passcode|passwd|pwd)\b"
 _TEXT_PASSWORD = re.compile(
     _PASSWORD_LABEL + r"(\s*(?:(?:is|was)\b\s*[:=]?|[:=])\s*)"
-    r"(?![:=]|(?:not|no|now|never|still|also|always|being|wrong|incorrect|invalid|expired|locked|blocked|"
-    r"reset|rejected|declined|broken|missing|lost|forgotten|compromised|too|the|a|my)(?:[\s.,;!?]|$))"
+    # Words that describe a password problem are kept, because the classifier needs them.
+    r"(?![:=]|(?:[a-z]+(?:ing|ed|ly)|not|no|now|never|still|also|always|wrong|incorrect|invalid|reset|broken|"
+    r"lost|forgotten|useless|unusable|bad|old|weak|gone|stuck|too|the|a|my)(?:[\s.,;!?]|$))"
     r"(?!\[REDACTED\])\S+"
     r"|" + _PASSWORD_LABEL + r"(\s+(?:(?:to|as|number|code)\s+)?)(?=\S*\d)(?=\S*[a-z])\S+",
     re.IGNORECASE,

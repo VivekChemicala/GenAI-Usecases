@@ -174,6 +174,7 @@ def test_text_passwords_are_redacted(text, secret):
 
 @pytest.mark.parametrize("text", [
     "My password is not working", "The password is wrong.", "I need a password reset", "password was reset twice",
+    "My password is failing", "My password is constantly rejected",
 ])
 def test_password_problems_are_not_redacted(text):
     assert redact(text) == text
