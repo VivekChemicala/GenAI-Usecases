@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import uuid
+
 import pandas as pd
 import streamlit as st
 
@@ -88,7 +90,7 @@ def main() -> None:
         st.divider()
         st.subheader("Conversation Memory")
         if "session_id" not in st.session_state:
-            st.session_state.session_id = "streamlit-session-1"
+            st.session_state.session_id = f"streamlit-{uuid.uuid4().hex}"
         if "chat_messages" not in st.session_state:
             st.session_state.chat_messages = []
 
