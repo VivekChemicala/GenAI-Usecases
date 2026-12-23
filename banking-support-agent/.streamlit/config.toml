@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#0f766e"
+
+[server]
+# The app has no sign-in, so only this machine can reach it by default.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false

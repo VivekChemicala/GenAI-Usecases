@@ -1,0 +1,9 @@
+# Only needed to regenerate the files in docs/
+-r requirements.txt
+matplotlib>=3.9.0
+nbclient>=0.10.0
+nbformat>=5.10.0
+ipykernel>=6.29.0
+pillow>=10.0.0
+playwright>=1.49.0
+reportlab>=4.2.0
