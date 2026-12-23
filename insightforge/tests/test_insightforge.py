@@ -58,7 +58,7 @@ def test_load_sales_data_rejects_missing_columns() -> None:
 def test_load_sales_data_mixed_dates_and_validation() -> None:
     mixed_df = pd.DataFrame(
         {
-            "Date": ["2024-01-01", "2024-01-02 14:30:00", "2024-01-03"],
+            "Date": ["2024-01-01", "2024-01-02T14:30:00+00:00", "2024-01-03"],
             "Product": ["Widget A", "Widget B", "   "],
             "Region": ["North", "South", "East"],
             "Sales": [100.0, 200.0, 50.0],
@@ -74,6 +74,40 @@ def test_load_sales_data_mixed_dates_and_validation() -> None:
     empty_df = pd.DataFrame(columns=mixed_df.columns)
     with pytest.raises(ValueError, match="no valid sales rows"):
         load_sales_data(empty_df)
+
+
+def test_retriever_case_variants_model_year_and_session_cap(local_settings: Settings) -> None:
+    df = pd.DataFrame(
+        {
+            "Date": ["2024-01-01", "2024-02-01", "2024-03-01"],
+            "Product": ["Widget A", "WIDGET A", "Model 2025"],
+            "Region": ["North", "North", "South"],
+            "Sales": [100.0, 150.0, 300.0],
+            "Customer_Age": [30, 35, 40],
+            "Customer_Gender": ["Female", "Male", "Female"],
+            "Customer_Satisfaction": [4.0, 4.2, 4.5],
+        }
+    )
+    s = compute_business_summary(df)
+    kb = build_knowledge_base(s, local_settings, force_local=True)
+    retriever = BusinessIntelligenceRetriever(summary=s, knowledge_base=kb, k=3)
+
+    # Case variants both included
+    case_docs = retriever.invoke("Sales for Widget A")
+    assert "Matching Transactions: 2" in case_docs[0].page_content
+
+    # Year inside matched product name does not become a transaction year filter
+    model_docs = retriever.invoke("Sales for Model 2025")
+    assert "Matching Transactions: 1" in model_docs[0].page_content
+    assert "Year=" not in model_docs[0].page_content
+
+    # LRU session cap evicts oldest session
+    assistant = InsightForgeAssistant(summary=s, settings=local_settings, knowledge_base=kb, force_local=True, max_sessions=2)
+    assistant.get_session_history("s1")
+    assistant.get_session_history("s2")
+    assistant.get_session_history("s3")
+    assert len(assistant._sessions) == 2
+    assert "s1" not in assistant._sessions
 
 
 def test_retriever_absent_year_overlapping_products_and_zero_revenue(local_settings: Settings) -> None:
