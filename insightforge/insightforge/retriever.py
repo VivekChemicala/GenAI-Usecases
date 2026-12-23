@@ -31,13 +31,16 @@ class BusinessIntelligenceRetriever(BaseRetriever):
     @staticmethod
     def _match_longest_entities(query_lower: str, candidates: list[Any]) -> list[Any]:
         """Match entity names longest-first without overlapping shorter substrings."""
+        grouped: dict[str, list[Any]] = {}
+        for candidate in candidates:
+            grouped.setdefault(str(candidate).lower(), []).append(candidate)
+
         remaining = query_lower
         matched: list[Any] = []
-        for candidate in sorted(candidates, key=lambda c: len(str(c)), reverse=True):
-            token = str(candidate).lower()
+        for token in sorted(grouped.keys(), key=len, reverse=True):
             pattern = rf"(?<!\w){re.escape(token)}(?!\w)"
             if re.search(pattern, remaining):
-                matched.append(candidate)
+                matched.extend(grouped[token])
                 remaining = re.sub(pattern, " ", remaining)
         return matched
 
