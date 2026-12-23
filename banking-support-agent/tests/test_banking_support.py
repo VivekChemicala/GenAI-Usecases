@@ -76,7 +76,10 @@ def test_query_returns_current_status(db):
 @pytest.mark.parametrize("message, outcome", [
     ("What is the status of ticket 111222?", "ticket_not_found"),
     ("Can you check my ticket?", "ticket_number_needed"),
+    ("Any progress on my case?", "ticket_number_needed"),
     ("What are your opening hours?", "unsupported_question"),
+    ("What documents do I need to request a debit card?", "unsupported_question"),
+    ("Who do I call in case I lose my card?", "unsupported_question"),
 ])
 def test_query_without_a_known_ticket(db, message, outcome):
     assert SupportWorkflow(db, FakeLLM("query")).invoke(message).outcome == outcome
