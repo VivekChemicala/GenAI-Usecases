@@ -26,7 +26,9 @@ _STATUS_REQUEST = re.compile(
     r"|\b(?:is|are|was|has|have|will|did|can|could)\s+"
     r"(?=[^.?!]*\b(?:resolved?|fix(?:ed)?|closed?|sort(?:ed)?|completed?|finish(?:ed)?|done)\b[^.?!]*\?)"
     r"(?:(?:you|they|anyone|someone|(?:the|your) team)\s+(?:\w+\s+){0,3}?)?"
-    r"(?:my\s+|the\s+)?(?:tickets?|case|#?\s*\d{3}[ -]?\d{3})\b",
+    # An unlabelled number may be an amount, so it counts only right before the resolution word.
+    r"(?:my\s+|the\s+)?(?:tickets?\b|case\b|#\s*\d{3}[ -]?\d{3}\b"
+    r"|\d{3}[ -]?\d{3}\s+(?:been\s+)?(?:resolved|fixed|closed|sorted)\b)",
     re.IGNORECASE,
 )
 _QUESTION = re.compile(

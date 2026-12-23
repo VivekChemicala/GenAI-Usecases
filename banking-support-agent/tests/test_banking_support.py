@@ -103,6 +103,7 @@ def test_llm_outage_falls_back_to_rules(db):
     "Is ticket 412076 resolved yet? This is so frustrating.",
     "I'm annoyed. When will ticket 412076 be fixed?",
     "This is so frustrating. Have you resolved ticket 412076?",
+    "This is so frustrating. Has 412076 been resolved?",
 ])
 def test_rules_treat_resolution_questions_as_status_requests(db, message):
     before = len(db.list_tickets())
@@ -111,8 +112,11 @@ def test_rules_treat_resolution_questions_as_status_requests(db, message):
     assert len(db.list_tickets()) == before
 
 
-def test_rules_keep_complaints_that_mention_an_amount(db):
-    message = "Why was I charged twice for a completed transfer of 250000?"
+@pytest.mark.parametrize("message", [
+    "Why was I charged twice for a completed transfer of 250000?",
+    "Why was 250000 charged twice from a closed account?",
+])
+def test_rules_keep_complaints_that_mention_an_amount(db, message):
     assert SupportWorkflow(db).invoke(message).outcome == "ticket_created"
 
 
