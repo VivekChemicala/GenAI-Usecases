@@ -28,17 +28,27 @@ class BusinessIntelligenceRetriever(BaseRetriever):
     knowledge_base: KnowledgeBase
     k: int = 4
 
+    @staticmethod
+    def _match_longest_entities(query_lower: str, candidates: list[Any]) -> list[Any]:
+        """Match entity names longest-first without overlapping shorter substrings."""
+        remaining = query_lower
+        matched: list[Any] = []
+        for candidate in sorted(candidates, key=lambda c: len(str(c)), reverse=True):
+            token = str(candidate).lower()
+            pattern = rf"(?<!\w){re.escape(token)}(?!\w)"
+            if re.search(pattern, remaining):
+                matched.append(candidate)
+                remaining = re.sub(pattern, " ", remaining)
+        return matched
+
     def _extract_dynamic_slice_doc(self, query: str) -> Document | None:
         q_lower = query.lower()
         df = self.summary.raw_df
 
-        products = [p for p in df["Product"].unique() if str(p).lower() in q_lower]
-        regions = [r for r in df["Region"].unique() if re.search(rf"\b{re.escape(str(r).lower())}\b", q_lower)]
+        products = self._match_longest_entities(q_lower, list(df["Product"].unique()))
+        regions = self._match_longest_entities(q_lower, list(df["Region"].unique()))
         years = sorted({int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", q_lower)})
-        genders = [
-            g for g in df["Customer_Gender"].unique()
-            if re.search(rf"\b{re.escape(str(g).lower())}\b", q_lower)
-        ]
+        genders = self._match_longest_entities(q_lower, list(df["Customer_Gender"].unique()))
 
         if not (products or regions or years or genders):
             return None
