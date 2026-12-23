@@ -94,6 +94,17 @@ def test_llm_outage_falls_back_to_rules(db):
     assert (result.outcome, result.status) == ("ticket_created", "degraded")
 
 
+@pytest.mark.parametrize("message", [
+    "Is ticket 412076 resolved yet? This is so frustrating.",
+    "I'm annoyed. When will ticket 412076 be fixed?",
+])
+def test_rules_treat_resolution_questions_as_status_requests(db, message):
+    before = len(db.list_tickets())
+    result = SupportWorkflow(db).invoke(message)
+    assert (result.outcome, result.ticket_numbers) == ("status_returned", ["412076"])
+    assert len(db.list_tickets()) == before
+
+
 def test_ticket_outage_does_not_claim_a_ticket_exists(db):
     result = SupportWorkflow(UnavailableTickets(db.path), None).invoke("My transfer failed.")
     assert (result.outcome, result.status, result.ticket_numbers) == ("ticket_creation_failed", "failed", [])

@@ -21,7 +21,9 @@ _POSITIVE = re.compile(
     re.IGNORECASE,
 )
 _STATUS_REQUEST = re.compile(
-    r"\b(status|check|track|update|progress|look up|where is|what['’]?s happening)\b", re.IGNORECASE
+    r"\b(status|check|track|update|progress|look up|where is|what['’]?s happening|any news)\b"
+    r"|\b(?:is|are|was|has|have|will)\b[^.?!]*\b(?:resolved|fixed|closed|sorted|completed?|finished|done)\b[^.?!]*\?",
+    re.IGNORECASE,
 )
 _QUESTION = re.compile(
     r"\?|^\s*(how|what|when|where|which|who|can|could|do|does|is|are|please)\b", re.IGNORECASE
