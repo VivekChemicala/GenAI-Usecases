@@ -104,6 +104,7 @@ def test_llm_outage_falls_back_to_rules(db):
     "I'm annoyed. When will ticket 412076 be fixed?",
     "This is so frustrating. Have you resolved ticket 412076?",
     "This is so frustrating. Has 412076 been resolved?",
+    "I'm annoyed. When will 412076 be fixed?",
 ])
 def test_rules_treat_resolution_questions_as_status_requests(db, message):
     before = len(db.list_tickets())
