@@ -1,0 +1,165 @@
+"""Step 5 & Step 6: RAG pipeline, prompt chaining, and multi-turn conversation memory."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from langchain_core.chat_history import InMemoryChatMessageHistory
+from langchain_core.documents import Document
+from langchain_core.output_parsers import StrOutputParser
+
+from insightforge.config import Settings
+from insightforge.data_processor import BusinessSummary
+from insightforge.knowledge_base import KnowledgeBase, build_knowledge_base
+from insightforge.prompts import (
+    BI_ANALYSIS_PROMPT,
+    CONTEXTUALIZE_QUESTION_PROMPT,
+    EXECUTIVE_BRIEF_PROMPT,
+)
+from insightforge.retriever import BusinessIntelligenceRetriever
+
+
+@dataclass
+class AssistantResponse:
+    """Structured response returned by InsightForgeAssistant."""
+
+    question: str
+    standalone_question: str
+    answer: str
+    retrieved_docs: list[Document] = field(default_factory=list)
+    mode: str = "openai_rag"
+    session_id: str = "default"
+
+
+class InsightForgeAssistant:
+    """End-to-end RAG Business Intelligence Assistant with multi-turn memory."""
+
+    def __init__(
+        self,
+        summary: BusinessSummary,
+        settings: Settings,
+        knowledge_base: KnowledgeBase | None = None,
+        k: int = 4,
+        force_local: bool = False,
+    ) -> None:
+        self.summary = summary
+        self.settings = settings
+        self.force_local = force_local or (not settings.has_openai_key)
+        self.knowledge_base = knowledge_base or build_knowledge_base(
+            summary=summary,
+            settings=settings,
+            force_local=self.force_local,
+        )
+        self.retriever = BusinessIntelligenceRetriever(
+            summary=summary,
+            knowledge_base=self.knowledge_base,
+            k=k,
+        )
+        self._sessions: dict[str, InMemoryChatMessageHistory] = {}
+        self._llm: Any = None
+
+        if not self.force_local:
+            from langchain_openai import ChatOpenAI
+
+            self._llm = ChatOpenAI(
+                model=settings.openai_model,
+                temperature=settings.openai_temperature,
+                api_key=settings.openai_api_key,
+            )
+
+    def get_session_history(self, session_id: str = "default") -> InMemoryChatMessageHistory:
+        if session_id not in self._sessions:
+            self._sessions[session_id] = InMemoryChatMessageHistory()
+        return self._sessions[session_id]
+
+    def clear_memory(self, session_id: str = "default") -> None:
+        if session_id in self._sessions:
+            self._sessions[session_id].clear()
+
+    def _format_context(self, docs: list[Document]) -> str:
+        sections = []
+        for idx, doc in enumerate(docs, start=1):
+            dim = doc.metadata.get("dimension", f"source_{idx}")
+            sections.append(f"[Source {idx}: {dim}]\n{doc.page_content}")
+        return "\n\n".join(sections)
+
+    def _contextualize_question(
+        self,
+        question: str,
+        history: InMemoryChatMessageHistory,
+    ) -> str:
+        if not history.messages:
+            return question
+        if self._llm is None:
+            # Local fallback: append last user topic for simple follow-up resolution
+            prior_user_msgs = [m.content for m in history.messages if m.type == "human"]
+            if prior_user_msgs and len(question.split()) <= 8:
+                return f"{question} (context: {prior_user_msgs[-1]})"
+            return question
+
+        chain = CONTEXTUALIZE_QUESTION_PROMPT | self._llm | StrOutputParser()
+        rewritten = chain.invoke(
+            {
+                "chat_history": history.messages[-6:],
+                "question": question,
+            }
+        )
+        return rewritten.strip() or question
+
+    def _synthesize_local_fallback(self, question: str, docs: list[Document]) -> str:
+        primary = docs[0].page_content if docs else self.summary.to_executive_text()
+        return (
+            "**Local Statistical Fallback Mode** (set `OPENAI_API_KEY` for full LLM narrative synthesis)\n\n"
+            f"**Query**: {question}\n\n"
+            f"**Retrieved Business Data**:\n{primary}"
+        )
+
+    def ask(
+        self,
+        question: str,
+        session_id: str = "default",
+        use_memory: bool = True,
+    ) -> AssistantResponse:
+        """Answer a business intelligence question using chained prompts, RAG, and memory."""
+        history = self.get_session_history(session_id)
+        standalone_q = (
+            self._contextualize_question(question, history) if use_memory else question
+        )
+        docs = self.retriever.invoke(standalone_q)
+        context_str = self._format_context(docs)
+
+        if self._llm is not None:
+            qa_chain = BI_ANALYSIS_PROMPT | self._llm | StrOutputParser()
+            answer = qa_chain.invoke(
+                {
+                    "context": context_str,
+                    "chat_history": history.messages[-8:] if use_memory else [],
+                    "question": question,
+                }
+            )
+            mode = f"openai_rag ({self.settings.openai_model})"
+        else:
+            answer = self._synthesize_local_fallback(standalone_q, docs)
+            mode = "local_statistical_fallback"
+
+        if use_memory:
+            history.add_user_message(question)
+            history.add_ai_message(answer)
+
+        return AssistantResponse(
+            question=question,
+            standalone_question=standalone_q,
+            answer=answer,
+            retrieved_docs=docs,
+            mode=mode,
+            session_id=session_id,
+        )
+
+    def generate_executive_brief(self) -> str:
+        """Run the executive brief prompt chain across the full knowledge base."""
+        full_context = self._format_context(self.knowledge_base.documents)
+        if self._llm is not None:
+            chain = EXECUTIVE_BRIEF_PROMPT | self._llm | StrOutputParser()
+            return chain.invoke({"context": full_context})
+        return self.summary.to_executive_text()
