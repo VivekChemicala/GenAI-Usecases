@@ -34,7 +34,7 @@ class BusinessIntelligenceRetriever(BaseRetriever):
 
         products = [p for p in df["Product"].unique() if str(p).lower() in q_lower]
         regions = [r for r in df["Region"].unique() if re.search(rf"\b{re.escape(str(r).lower())}\b", q_lower)]
-        years = [int(y) for y in df["Year"].unique() if str(int(y)) in q_lower]
+        years = sorted({int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", q_lower)})
         genders = [
             g for g in df["Customer_Gender"].unique()
             if re.search(rf"\b{re.escape(str(g).lower())}\b", q_lower)
