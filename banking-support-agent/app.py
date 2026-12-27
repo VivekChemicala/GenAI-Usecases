@@ -51,7 +51,9 @@ def get_llm() -> OpenAILLM | None:
 
 def plain(text: str) -> str:
     """Escape Markdown so customer text is shown exactly as written."""
-    return re.sub(r"([\\`*_{}\[\]<>#$~|:])", r"\\\1", text)
+    text = re.sub(r"([\\`*_{}\[\]<>#$~|:])", r"\\\1", text)
+    # List and heading markers such as "1.", "-" and "===" only count at the start of a line.
+    return re.sub(r"^([ \t]*\d*)([.)+=-])", r"\1\\\2", text, flags=re.MULTILINE)
 
 
 def percent(value: float) -> str:

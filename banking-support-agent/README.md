@@ -57,7 +57,13 @@ The app has no sign-in and uses your OpenAI key, so it only accepts connections 
 
 Users can correct a wrong category. Once a reviewer approves the correction, it is added to the classifier's prompt as an example.
 
-Screenshots of every tab are in [`docs/BankingSupport_Screenshots.pdf`](docs/BankingSupport_Screenshots.pdf).
+## Documents
+
+- [`docs/BankingSupport_Writeup.pdf`](docs/BankingSupport_Writeup.pdf): project report
+- [`docs/BankingSupport_Screenshots.pdf`](docs/BankingSupport_Screenshots.pdf): screenshots of every tab
+- [`docs/BankingSupport_Source_Code.ipynb`](docs/BankingSupport_Source_Code.ipynb): the full source code with saved outputs, runnable without this repository
+
+To rebuild them, install `requirements-docs.txt` and run `scripts/build_notebook.py` (needs `OPENAI_API_KEY`), `scripts/capture_screenshots.py` and `scripts/generate_writeup.py`, in that order.
 
 ## Evaluation
 
@@ -71,7 +77,7 @@ The test set has 60 synthetic, hand-labelled messages: 20 per category, includin
 | Replies matching the required format and database | 100% | 100% |
 | Empathy of feedback replies | 5.00 | 3.45 |
 | Clarity of query replies | 4.95 | 4.85 |
-| Replies with an unsupported claim | 0 | 6 |
+| Replies with an unsupported claim | 1 | 5 |
 
 Routing succeeds when a message reaches the right agent and that agent takes the right action. In one LLM run, the personal sentence was replaced with the fixed one.
 
@@ -101,7 +107,7 @@ banking-support-agent/
 │   ├── models.py               # Pydantic models
 │   ├── config.py               # Settings
 │   └── data/eval_cases.json    # Synthetic test set
-├── docs/                       # Evaluation results and screenshots
-├── scripts/capture_screenshots.py
+├── docs/                       # Report, screenshots, notebook and evaluation results
+├── scripts/                    # Build the documents above
 └── tests/test_banking_support.py
 ```
