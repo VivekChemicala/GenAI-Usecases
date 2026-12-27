@@ -273,6 +273,14 @@ def test_app_handles_a_message_and_scenarios(app):
     assert any("scenarios behaved as expected" in m.value for m in app.markdown)
 
 
+@pytest.mark.parametrize("message", ["1. Thanks for helping", "2) Thanks", "- Thanks", "+ Thanks"])
+def test_app_shows_list_markers_as_text(app, message):
+    app.chat_input[0].set_value(message).run()
+    marker = message.split()[0]
+    escaped = f"{marker[:-1]}\\{marker[-1]}"
+    assert any(m.value.startswith(f"{escaped} Thanks") for m in app.markdown)
+
+
 def test_app_keeps_approvals_made_in_another_session(app, tmp_path):
     db = SupportDatabase(tmp_path / "app.db")
     interaction_id = SupportWorkflow(db).invoke("My cheque bounced").interaction_id
