@@ -130,7 +130,7 @@ def build_knowledge_documents(summary: BusinessSummary) -> list[Document]:
     )
 
     # 7. Region x Product Matrix
-    rp_lines = ["Region by Product Sales Breakdown:"]
+    rp_lines = [f"Region by Product Sales Breakdown (All Years Combined, {summary.date_min} to {summary.date_max}):"]
     for region_name, grp in summary.region_product_summary.groupby("Region"):
         parts = [
             f"{r['Product']}: ${r['total_sales']:,.2f} (n={int(r['transactions'])}, sat={r['avg_satisfaction']:.2f})"
