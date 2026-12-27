@@ -92,7 +92,7 @@ def workflow_diagram() -> io.BytesIO:
     def box(x: float, y: float, title: str, detail: str, fill: str, width: float = 1.9) -> None:
         ax.add_patch(FancyBboxPatch((x, y), width, 0.8, boxstyle="round,pad=0,rounding_size=0.06",
                                     facecolor=fill, edgecolor="#334155", linewidth=1))
-        ax.text(x + width / 2, y + 0.52, title, ha="center", va="center", fontsize=8, fontweight="bold")
+        ax.text(x + width / 2, y + 0.52, title, ha="center", va="center", fontsize=7.2, fontweight="bold")
         ax.text(x + width / 2, y + 0.24, detail, ha="center", va="center", fontsize=7, color="#334155")
 
     def arrow(start: tuple[float, float], end: tuple[float, float], label: str = "") -> None:
