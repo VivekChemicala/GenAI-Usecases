@@ -46,8 +46,12 @@ def _init_assistant_from_df(df_hash: str, df: pd.DataFrame) -> tuple:
 
 
 def _escape_currency_markdown(text: str) -> str:
-    """Escape currency dollar signs so Streamlit Markdown does not parse them as LaTeX math."""
-    return re.sub(r"(?<!\\)\$", r"\\$", text)
+    """Escape currency dollar signs outside code blocks/spans so Streamlit skips LaTeX math."""
+    parts = re.split(r"(```[\s\S]*?```|`[^`\n]+`)", text)
+    return "".join(
+        part if part.startswith("`") else re.sub(r"(?<!\\)\$", r"\\$", part)
+        for part in parts
+    )
 
 
 def _load_active_dataframe(uploaded_file) -> tuple[pd.DataFrame, str, str]:
