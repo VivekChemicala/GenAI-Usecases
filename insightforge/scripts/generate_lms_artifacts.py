@@ -233,16 +233,34 @@ def build_writeup_pdf(diagram_path: Path, output_path: Path) -> None:
         Paragraph("5. Verification & Benchmark Results", h2),
     ]
 
+    cell_style = ParagraphStyle(
+        "CellCustom",
+        parent=styles["Normal"],
+        fontSize=8.5,
+        leading=11,
+        textColor=colors.HexColor("#1e293b"),
+    )
+    header_style = ParagraphStyle(
+        "HeaderCustom",
+        parent=cell_style,
+        fontName="Helvetica-Bold",
+        textColor=colors.white,
+    )
+    raw_rows = [
+        ["Verification Check", "Scope", "Result"],
+        ["Automated Test Suite (pytest)", "11 unit/regression tests + 1 live OpenAI RAG/Memory/QAEvalChain test", "12 / 12 PASSED"],
+        ["Live QAEvalChain Benchmark", "6 dynamic ground-truth BI questions graded by gpt-4o-mini", "100.0% (6 / 6)"],
+        ["Multi-Turn Memory & Grounding", "Turn 1 top product -> Turn 2 Widget A North 2024 follow-up", "$78,986.56 / 92 txns (exact)"],
+        ["Visualizations & Dashboard", "5 KPIs + 7 Plotly charts + Data Explorer tables", "Verified live in Streamlit"],
+        ["Capstone Jupyter Notebook", "docs/InsightForge_Source_Code.ipynb executed end-to-end via nbclient", "Clean execution, outputs saved"],
+    ]
+    table_data = [
+        [Paragraph(c, header_style if r_idx == 0 else cell_style) for c in row]
+        for r_idx, row in enumerate(raw_rows)
+    ]
     summary_table = Table(
-        [
-            ["Verification Check", "Scope", "Result"],
-            ["Automated Test Suite (pytest)", "11 unit/regression tests + 1 live OpenAI RAG/Memory/QAEvalChain test", "12 / 12 PASSED"],
-            ["Live QAEvalChain Benchmark", "6 dynamic ground-truth BI questions graded by gpt-4o-mini", "100.0% (6 / 6)"],
-            ["Multi-Turn Memory & Grounding", "Turn 1 top product -> Turn 2 Widget A North 2024 follow-up", "$78,986.56 / 92 txns (exact)"],
-            ["Visualizations & Dashboard", "5 KPIs + 7 Plotly charts + Data Explorer tables", "Verified live in Streamlit"],
-            ["Capstone Jupyter Notebook", "docs/InsightForge_Source_Code.ipynb executed end-to-end via nbclient", "Clean execution, outputs saved"],
-        ],
-        colWidths=[2.0 * inch, 3.4 * inch, 1.7 * inch],
+        table_data,
+        colWidths=[1.9 * inch, 3.5 * inch, 1.7 * inch],
     )
     summary_table.setStyle(
         TableStyle(
