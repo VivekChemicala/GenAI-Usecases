@@ -166,7 +166,7 @@ class InsightForgeAssistant:
                 {
                     "context": context_str,
                     "chat_history": history.messages[-8:] if history is not None else [],
-                    "question": question,
+                    "question": standalone_q,
                 }
             )
             mode = f"openai_rag ({self.settings.openai_model})"

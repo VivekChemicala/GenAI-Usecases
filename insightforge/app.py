@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 
 import pandas as pd
@@ -42,6 +43,15 @@ def _init_assistant_from_df(df_hash: str, df: pd.DataFrame) -> tuple:
     summary = compute_business_summary(df)
     assistant = InsightForgeAssistant(summary=summary, settings=settings)
     return settings, summary, assistant
+
+
+def _escape_currency_markdown(text: str) -> str:
+    """Escape currency dollar signs outside code blocks/spans so Streamlit skips LaTeX math."""
+    parts = re.split(r"(```[\s\S]*?```|`[^`\n]+`)", text)
+    return "".join(
+        part if part.startswith("`") else re.sub(r"(?<!\\)\$", r"\\$", part)
+        for part in parts
+    )
 
 
 def _load_active_dataframe(uploaded_file) -> tuple[pd.DataFrame, str, str]:
@@ -136,11 +146,11 @@ def main() -> None:
 
         if "executive_brief" in st.session_state:
             with st.expander("Executive Brief", expanded=True):
-                st.markdown(st.session_state.executive_brief)
+                st.markdown(_escape_currency_markdown(st.session_state.executive_brief))
 
         for msg in st.session_state.chat_messages:
             with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
+                st.markdown(_escape_currency_markdown(msg["content"]))
                 if msg["role"] == "assistant" and msg.get("docs"):
                     with st.expander("Retrieved RAG Context & Query Rewrite"):
                         st.caption(f"Standalone Query: `{msg['standalone_question']}` | Mode: `{msg['mode']}`")
@@ -165,7 +175,7 @@ def main() -> None:
                         session_id=st.session_state.session_id,
                         use_memory=True,
                     )
-                st.markdown(resp.answer)
+                st.markdown(_escape_currency_markdown(resp.answer))
                 doc_texts = [d.page_content for d in resp.retrieved_docs]
                 with st.expander("Retrieved RAG Context & Query Rewrite"):
                     st.caption(f"Standalone Query: `{resp.standalone_question}` | Mode: `{resp.mode}`")
@@ -237,7 +247,7 @@ def main() -> None:
 
         if "eval_report" in st.session_state:
             report = st.session_state.eval_report
-            e1, e2, e3 = st.columns(3)
+            e1, e2, e3 = st.columns([1, 1, 2])
             e1.metric("Accuracy", f"{report.accuracy_pct:.1f}%")
             e2.metric("Passed", f"{report.correct_count} / {report.total_questions}")
             e3.metric("Evaluator", report.evaluator_mode)

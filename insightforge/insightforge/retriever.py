@@ -95,7 +95,7 @@ class BusinessIntelligenceRetriever(BaseRetriever):
         content = (
             f"Exact Dynamic Pandas Statistics for Filter ({', '.join(filters_desc)}):\n"
             f"- Matching Transactions: {len(filtered):,}\n"
-            f"- Total Sales: ${total:,.2f} ({share:.2f}% of overall revenue)\n"
+            f"- Total Sales: ${total:,.2f} ({share:.2f}% of total dataset revenue across all products, regions, and years)\n"
             f"- Mean Sale: ${mean_val:,.2f} | Median Sale: ${median_val:,.2f} | Std Dev: ${std_val:,.2f}\n"
             f"- Min Sale: ${min_val:,.2f} | Max Sale: ${max_val:,.2f}\n"
             f"- Average Customer Satisfaction: {avg_sat:.2f}/5.00 | Average Customer Age: {avg_age:.1f}"

@@ -232,6 +232,12 @@ def test_live_openai_rag_memory_and_qaevalchain(summary) -> None:
     r2 = assistant.ask("How did it perform in the North region in 2024?", session_id="live-mem")
     assert top_product.lower() in r2.standalone_question.lower()
     assert "north" in r2.standalone_question.lower()
+    expected_north_2024 = summary.raw_df[
+        (summary.raw_df["Product"] == top_product)
+        & (summary.raw_df["Region"] == "North")
+        & (summary.raw_df["Year"] == 2024)
+    ]["Sales"].sum()
+    assert f"{expected_north_2024:,.2f}" in r2.answer
 
     # Live QAEvalChain evaluation
     report = evaluate_assistant(assistant, force_local=False)
