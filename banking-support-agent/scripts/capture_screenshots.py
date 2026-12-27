@@ -1,10 +1,12 @@
 """Screenshot the running app and compile docs/BankingSupport_Screenshots.pdf.
 
-First run `playwright install chromium` and `streamlit run app.py`.
+First run `playwright install chromium` and `streamlit run app.py`. Use an empty SUPPORT_DB_PATH to keep the
+demo database unchanged. Set APP_URL if the app is not on port 8501.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
@@ -16,7 +18,7 @@ from reportlab.lib.utils import ImageReader
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 SHOTS = DOCS / "screenshots"
-URL = "http://localhost:8501"
+URL = os.getenv("APP_URL", "http://localhost:8501")
 
 
 def wait_idle(page: Page) -> None:
@@ -78,6 +80,41 @@ def capture() -> list[tuple[str, Path]]:
         page.mouse.wheel(0, -3000)
         page.wait_for_timeout(700)
         shot("evaluation", "Evaluation of the LLM agents against the keyword baseline")
+
+        def send(message: str) -> None:
+            page.get_by_test_id("stChatInputTextArea").fill(message)
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(500)
+            wait_idle(page)
+
+        def clear_chat() -> None:
+            page.get_by_role("button", name="Clear chat").click()
+            wait_idle(page)
+
+        tab("Support chat")
+        clear_chat()
+        send("My password is Hunter2 and I still cannot log in.")
+        shot("redaction", "A made-up password is hidden before the message is logged or sent to the LLM")
+
+        clear_chat()
+        page.get_by_text("Use OpenAI").click()
+        wait_idle(page)
+        send("Your support team was patient and explained my mortgage options clearly.")
+        page.get_by_test_id("stFeedback").get_by_role("button").or_(
+            page.get_by_test_id("stFeedback").get_by_role("radio")
+        ).last.click()
+        wait_idle(page)
+        page.get_by_role("combobox", name="Which category was right?").click()
+        page.get_by_role("option", name="Positive feedback").click()
+        page.get_by_role("button", name="Save feedback").click()
+        wait_idle(page)
+        page.get_by_text("Feedback saved.").scroll_into_view_if_needed()
+        shot("offline_correction", "Offline keyword rules misread praise as a query, and the user corrects it")
+        tab("History and logs")
+        page.get_by_text("→ Positive feedback").last.click()
+        wait_idle(page)
+        page.get_by_text("Category corrections").last.scroll_into_view_if_needed()
+        shot("approval", "A reviewer approves the correction, which then guides the LLM classifier")
         browser.close()
     return shots
 
