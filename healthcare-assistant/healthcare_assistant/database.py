@@ -931,15 +931,44 @@ class HealthcareDatabase:
             ).fetchone()
             if not row:
                 return None
+            prev_status = row["status"]
+            if prev_status == status:
+                appts = [a for a in self.list_appointments() if a.appointment_id == appointment_id]
+                return appts[0] if appts else None
+
+            if prev_status == "Cancelled" and status == "Scheduled":
+                cur = conn.execute(
+                    """
+                    UPDATE doctor_slots
+                    SET is_booked = 1
+                    WHERE slot_id = ? AND is_booked = 0 AND slot_date >= ?
+                    """,
+                    (row["slot_id"], date.today().isoformat()),
+                )
+                if cur.rowcount != 1:
+                    raise ValueError(
+                        f"Slot {row['slot_id']} is no longer available to re-schedule."
+                    )
+
             conn.execute(
                 "UPDATE appointments SET status = ? WHERE appointment_id = ?",
                 (status, appointment_id),
             )
-            if status == "Cancelled":
-                conn.execute(
-                    "UPDATE doctor_slots SET is_booked = 0 WHERE slot_id = ?",
-                    (row["slot_id"],),
-                )
+
+            if status == "Cancelled" and prev_status == "Scheduled":
+                other_active = conn.execute(
+                    """
+                    SELECT 1 FROM appointments
+                    WHERE slot_id = ? AND status = 'Scheduled' AND appointment_id != ?
+                    LIMIT 1
+                    """,
+                    (row["slot_id"], appointment_id),
+                ).fetchone()
+                if not other_active:
+                    conn.execute(
+                        "UPDATE doctor_slots SET is_booked = 0 WHERE slot_id = ?",
+                        (row["slot_id"],),
+                    )
         appts = [a for a in self.list_appointments() if a.appointment_id == appointment_id]
         return appts[0] if appts else None
 

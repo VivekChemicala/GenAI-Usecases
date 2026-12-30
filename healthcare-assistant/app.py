@@ -346,9 +346,12 @@ def main() -> None:
                 "New Status", ["Scheduled", "Completed", "Cancelled"], key="upd_appt_st"
             )
             if u3.button("Update Status", use_container_width=True):
-                orch.db.update_appointment_status(appt_id_sel, new_status)  # type: ignore[arg-type]
-                st.success(f"Updated {appt_id_sel} to {new_status}.")
-                st.rerun()
+                try:
+                    orch.db.update_appointment_status(appt_id_sel, new_status)  # type: ignore[arg-type]
+                    st.success(f"Updated {appt_id_sel} to {new_status}.")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
         else:
             st.info("No appointments match the current filter.")
 
