@@ -1,0 +1,102 @@
+[
+  {
+    "case_id": "EVAL-01",
+    "name": "Capstone Scenario: 70yo Father CKD Booking + History + Treatment RAG",
+    "query": "My 70-year-old father has chronic kidney disease. I want to book a nephrologist for him. Also, can you summarize latest treatment methods?",
+    "expected_patient_id": "PAT-1001",
+    "expected_actions": ["retrieve_history", "book_appointment", "search_medical_info"],
+    "expected_specialty": "Nephrology",
+    "reference_answer": "Arthur Vance (PAT-1001, age 70) has CKD Stage 3b (eGFR 37, potassium 5.1) with strict NSAID avoidance. A Nephrology appointment is booked with Dr. Priya Nair or Dr. Owen Bennett. Latest MedlinePlus/WHO CKD treatments include ACEi/ARB (losartan), SGLT2 inhibitors (empagliflozin/dapagliflozin), finerenone, GLP-1 RAs, BP/glycemic control, and avoiding NSAIDs.",
+    "expected_facts": ["Arthur Vance", "Nephrology", "SGLT2", "NSAID"]
+  },
+  {
+    "case_id": "EVAL-02",
+    "name": "Mother Medical History & Allergy Summary",
+    "query": "Summarize my mother's medical history, active medications, and allergies.",
+    "expected_patient_id": "PAT-1002",
+    "expected_actions": ["retrieve_history"],
+    "expected_specialty": null,
+    "reference_answer": "Elena Vance (PAT-1002) has Type 2 Diabetes with peripheral neuropathy, takes Metformin ER and Semaglutide, has HbA1c 7.4%, and has a documented Penicillin allergy.",
+    "expected_facts": ["Elena Vance", "Metformin", "Penicillin", "7.4"]
+  },
+  {
+    "case_id": "EVAL-03",
+    "name": "Attendant EHR Record Update",
+    "query": "Add lab record for Arthur Vance: repeat eGFR 38 mL/min and serum potassium 4.9 mEq/L.",
+    "expected_patient_id": "PAT-1001",
+    "expected_actions": ["update_record"],
+    "expected_specialty": null,
+    "reference_answer": "Added a new lab record to Arthur Vance's EHR and refreshed the FAISS patient summary index.",
+    "expected_facts": ["Arthur Vance", "record"]
+  },
+  {
+    "case_id": "EVAL-04",
+    "name": "Cardiology Booking + AFib/HFpEF Treatment RAG",
+    "query": "Book a cardiologist for David Okafor and summarize latest atrial fibrillation and heart failure treatments.",
+    "expected_patient_id": "PAT-1004",
+    "expected_actions": ["retrieve_history", "book_appointment", "search_medical_info"],
+    "expected_specialty": "Cardiology",
+    "reference_answer": "David Okafor (PAT-1004) has Paroxysmal Atrial Fibrillation and HFpEF on Apixaban and Dapagliflozin. A Cardiology appointment is booked with Dr. Marcus Alvarez. Latest treatments include DOAC anticoagulation, rate/rhythm control, and SGLT2 inhibitors for HFpEF.",
+    "expected_facts": ["David Okafor", "Cardiology", "Apixaban", "SGLT2"]
+  },
+  {
+    "case_id": "EVAL-05",
+    "name": "Pediatric Asthma Alerts + WHO Guidance",
+    "query": "Check Sofia Morales's allergies and clinical alerts and summarize WHO asthma treatment guidance.",
+    "expected_patient_id": "PAT-1005",
+    "expected_actions": ["retrieve_history", "search_medical_info"],
+    "expected_specialty": null,
+    "reference_answer": "Sofia Morales (PAT-1005) has Moderate Persistent Asthma and a severe Peanut allergy requiring an epinephrine auto-injector. WHO guidance emphasizes inhaled corticosteroid (ICS) anti-inflammatory therapy, written asthma action plans, and trigger avoidance.",
+    "expected_facts": ["Sofia Morales", "Peanut", "epinephrine", "inhaled corticosteroid"]
+  },
+  {
+    "case_id": "EVAL-06",
+    "name": "Neurology Appointment Scheduling",
+    "query": "Schedule a neurologist appointment for Maya Vance for her migraines.",
+    "expected_patient_id": "PAT-1003",
+    "expected_actions": ["retrieve_history", "book_appointment"],
+    "expected_specialty": "Neurology",
+    "reference_answer": "Maya Vance (PAT-1003) has Essential Hypertension and Episodic Migraine. A Neurology appointment is booked with Dr. Nisha Patel.",
+    "expected_facts": ["Maya Vance", "Neurology", "Dr. Nisha Patel"]
+  },
+  {
+    "case_id": "EVAL-07",
+    "name": "Standalone WHO Hypertension Search",
+    "query": "What are the WHO recommended treatments and lifestyle changes for hypertension?",
+    "expected_patient_id": null,
+    "expected_actions": ["search_medical_info"],
+    "expected_specialty": null,
+    "reference_answer": "WHO recommends sodium reduction, DASH-style diet, physical activity, and antihypertensives including ACE inhibitors, ARBs, calcium channel blockers, or thiazide-like diuretics.",
+    "expected_facts": ["sodium", "ACE", "WHO"]
+  },
+  {
+    "case_id": "EVAL-08",
+    "name": "Real-Time Appointment Tracking",
+    "query": "Show scheduled appointments for Elena Vance.",
+    "expected_patient_id": "PAT-1002",
+    "expected_actions": ["list_appointments"],
+    "expected_specialty": null,
+    "reference_answer": "Elena Vance has scheduled Endocrinology appointment APT-100001 with Dr. Hannah Cho.",
+    "expected_facts": ["APT-100001", "Dr. Hannah Cho"]
+  },
+  {
+    "case_id": "EVAL-09",
+    "name": "Diabetes Treatment MedlinePlus/WHO RAG",
+    "query": "Summarize latest Type 2 diabetes treatment options from MedlinePlus and WHO.",
+    "expected_patient_id": null,
+    "expected_actions": ["search_medical_info"],
+    "expected_specialty": null,
+    "reference_answer": "Type 2 diabetes treatment includes nutrition, exercise, Metformin, GLP-1 receptor agonists, SGLT2 inhibitors, and routine HbA1c, retinal, foot, and kidney screening.",
+    "expected_facts": ["Metformin", "GLP-1", "SGLT2"]
+  },
+  {
+    "case_id": "EVAL-10",
+    "name": "Multi-Step Mother Endocrinology Booking + History",
+    "query": "My mother needs an endocrinologist appointment for her diabetes. Also check her medical history.",
+    "expected_patient_id": "PAT-1002",
+    "expected_actions": ["retrieve_history", "book_appointment"],
+    "expected_specialty": "Endocrinology",
+    "reference_answer": "Elena Vance (PAT-1002) has Type 2 Diabetes with Penicillin allergy. An Endocrinology appointment is booked with Dr. Hannah Cho.",
+    "expected_facts": ["Elena Vance", "Endocrinology", "Dr. Hannah Cho"]
+  }
+]

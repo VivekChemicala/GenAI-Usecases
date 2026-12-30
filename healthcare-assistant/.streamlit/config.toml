@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#0f766e"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f7f8"
+textColor = "#111827"
+
+[server]
+# The app has no sign-in, so only this machine can reach it by default.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false

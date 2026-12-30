@@ -1,0 +1,208 @@
+{
+  "timestamp_utc": "2026-12-30 18:14:00 UTC",
+  "mode": "llm",
+  "model": "gpt-4o-mini",
+  "grader": "QAEvalChain(gpt-4o-mini)",
+  "live_web_enabled": true,
+  "total_cases": 10,
+  "metrics": {
+    "patient_resolution_rate": 100.0,
+    "planner_action_recall": 100.0,
+    "booking_success_rate": 100.0,
+    "tool_success_rate": 100.0,
+    "qa_eval_accuracy": 80.0,
+    "response_fact_precision": 91.7,
+    "avg_latency_ms": 14984.3
+  },
+  "per_case": [
+    {
+      "case_id": "EVAL-01",
+      "name": "Capstone Scenario: 70yo Father CKD Booking + History + Treatment RAG",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1001",
+      "actual_patient": "PAT-1001",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "book_appointment",
+        "search_medical_info"
+      ],
+      "booking_ok": true,
+      "fact_coverage": 75.0,
+      "latency_ms": 25349.6,
+      "tool_count": 3,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-02",
+      "name": "Mother Medical History & Allergy Summary",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1002",
+      "actual_patient": "PAT-1002",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "update_record"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 10807.5,
+      "tool_count": 2,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-03",
+      "name": "Attendant EHR Record Update",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1001",
+      "actual_patient": "PAT-1001",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "update_record"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 14851.2,
+      "tool_count": 2,
+      "tools_failed": 0,
+      "qa_eval_grade": "INCORRECT"
+    },
+    {
+      "case_id": "EVAL-04",
+      "name": "Cardiology Booking + AFib/HFpEF Treatment RAG",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1004",
+      "actual_patient": "PAT-1004",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "book_appointment",
+        "search_medical_info"
+      ],
+      "booking_ok": true,
+      "fact_coverage": 75.0,
+      "latency_ms": 21594.4,
+      "tool_count": 3,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-05",
+      "name": "Pediatric Asthma Alerts + WHO Guidance",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1005",
+      "actual_patient": "PAT-1005",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "search_medical_info"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 19033.4,
+      "tool_count": 2,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-06",
+      "name": "Neurology Appointment Scheduling",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1003",
+      "actual_patient": "PAT-1003",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "book_appointment"
+      ],
+      "booking_ok": true,
+      "fact_coverage": 100.0,
+      "latency_ms": 8647.0,
+      "tool_count": 2,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-07",
+      "name": "Standalone WHO Hypertension Search",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": null,
+      "actual_patient": "PAT-1003",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "search_medical_info"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 15335.7,
+      "tool_count": 1,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-08",
+      "name": "Real-Time Appointment Tracking",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1002",
+      "actual_patient": "PAT-1002",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "list_appointments"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 4636.1,
+      "tool_count": 1,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    },
+    {
+      "case_id": "EVAL-09",
+      "name": "Diabetes Treatment MedlinePlus/WHO RAG",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": null,
+      "actual_patient": "PAT-1002",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "search_medical_info"
+      ],
+      "booking_ok": null,
+      "fact_coverage": 100.0,
+      "latency_ms": 16384.7,
+      "tool_count": 1,
+      "tools_failed": 0,
+      "qa_eval_grade": "INCORRECT"
+    },
+    {
+      "case_id": "EVAL-10",
+      "name": "Multi-Step Mother Endocrinology Booking + History",
+      "mode": "llm",
+      "patient_ok": true,
+      "expected_patient": "PAT-1002",
+      "actual_patient": "PAT-1002",
+      "action_recall": 100.0,
+      "planned_actions": [
+        "retrieve_history",
+        "book_appointment"
+      ],
+      "booking_ok": true,
+      "fact_coverage": 66.7,
+      "latency_ms": 13203.1,
+      "tool_count": 2,
+      "tools_failed": 0,
+      "qa_eval_grade": "CORRECT"
+    }
+  ]
+}
