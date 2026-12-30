@@ -310,3 +310,70 @@ def test_review_regressions_planner_and_database(
     )
     assert resp_labwork.record_update_result["record_type"] == "lab"
 
+
+def test_llm_reschedule_without_flag_excludes_cancelled_slot(
+    tmp_db: HealthcareDatabase, offline_orchestrator: HealthcareAssistantOrchestrator
+) -> None:
+    """When an LLM planner emits cancel_appointment + book_appointment without is_reschedule,
+    graph execution must still exclude the cancelled slot so the visit actually moves."""
+    from healthcare_assistant.models import PlanOutput, SubGoal
+
+    neph_slot = tmp_db.get_available_slots(specialty="Nephrology")[0]
+    orig = tmp_db.book_appointment("PAT-1001", neph_slot.slot_id, "CKD follow-up")
+    patient = tmp_db.get_patient("PAT-1001")
+    plan = PlanOutput(
+        intent_summary="Reschedule Nephrology visit",
+        sub_goals=[
+            SubGoal(
+                step_number=1,
+                action="cancel_appointment",
+                tool_name="doctor_schedule_api",
+                description="Cancel existing appointment",
+                parameters={"appointment_id": orig.appointment_id},
+            ),
+            SubGoal(
+                step_number=2,
+                action="book_appointment",
+                tool_name="doctor_schedule_api",
+                description="Book a different morning slot",
+                parameters={"specialty": "Nephrology"},  # intentionally omits is_reschedule
+            ),
+        ],
+    )
+    out = offline_orchestrator._node_execute_subgoals(
+        {
+            "user_query": f"Reschedule {orig.appointment_id} to a different morning slot",
+            "patient": patient,
+            "plan": plan,
+            "memory_context": [],
+            "tool_traces": [],
+            "prompt_traces": [],
+        }
+    )
+    assert out["appointment_result"]["status"] == "booked"
+    new_appt = out["appointment_result"]["appointment"]
+    assert new_appt["slot_id"] != orig.slot_id
+
+
+def test_runtime_evaluation_path_is_separate_from_docs_baseline(tmp_path: Path) -> None:
+    from healthcare_assistant.evaluation import (
+        DEFAULT_RESULTS_PATH,
+        RUNTIME_RESULTS_PATH,
+        run_evaluation,
+    )
+
+    assert RUNTIME_RESULTS_PATH != DEFAULT_RESULTS_PATH
+    assert RUNTIME_RESULTS_PATH.parent.name == "runtime"
+
+    before_baseline = (
+        DEFAULT_RESULTS_PATH.read_text(encoding="utf-8")
+        if DEFAULT_RESULTS_PATH.exists()
+        else None
+    )
+    custom_out = tmp_path / "runtime_eval.json"
+    run_evaluation(offline=True, enable_live_web=False, save_path=custom_out)
+    assert custom_out.exists()
+    if before_baseline is not None:
+        assert DEFAULT_RESULTS_PATH.read_text(encoding="utf-8") == before_baseline
+
+

@@ -9,7 +9,11 @@ import plotly.express as px
 import streamlit as st
 
 from healthcare_assistant.config import PROJECT_ROOT, get_settings
-from healthcare_assistant.evaluation import DEFAULT_RESULTS_PATH, run_evaluation
+from healthcare_assistant.evaluation import (
+    DEFAULT_RESULTS_PATH,
+    RUNTIME_RESULTS_PATH,
+    run_evaluation,
+)
 from healthcare_assistant.graph import HealthcareAssistantOrchestrator
 from healthcare_assistant.models import AssistantResponse
 from healthcare_assistant.scenarios import INTERACTIVE_SCENARIOS
@@ -40,10 +44,15 @@ def _init_session_state() -> None:
     if "pending_query" not in st.session_state:
         st.session_state.pending_query = None
     if "eval_results" not in st.session_state:
-        if DEFAULT_RESULTS_PATH.exists():
+        results_path = (
+            RUNTIME_RESULTS_PATH
+            if RUNTIME_RESULTS_PATH.exists()
+            else DEFAULT_RESULTS_PATH
+        )
+        if results_path.exists():
             try:
                 st.session_state.eval_results = json.loads(
-                    DEFAULT_RESULTS_PATH.read_text(encoding="utf-8")
+                    results_path.read_text(encoding="utf-8")
                 )
             except Exception:
                 st.session_state.eval_results = None
@@ -518,7 +527,9 @@ def main() -> None:
         if e1.button("Run Offline Evaluation", use_container_width=True):
             with st.spinner("Running 10 synthetic benchmark scenarios (offline)..."):
                 st.session_state.eval_results = run_evaluation(
-                    offline=True, enable_live_web=False
+                    offline=True,
+                    enable_live_web=False,
+                    save_path=RUNTIME_RESULTS_PATH,
                 )
         if e2.button(
             "Run Live LLM Evaluation",
@@ -529,7 +540,9 @@ def main() -> None:
         ):
             with st.spinner("Running 10 scenarios with OpenAI + QAEvalChain..."):
                 st.session_state.eval_results = run_evaluation(
-                    offline=False, enable_live_web=False
+                    offline=False,
+                    enable_live_web=False,
+                    save_path=RUNTIME_RESULTS_PATH,
                 )
 
         ev = st.session_state.eval_results

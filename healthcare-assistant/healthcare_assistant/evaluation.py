@@ -14,6 +14,7 @@ from healthcare_assistant.graph import HealthcareAssistantOrchestrator
 
 EVAL_CASES_PATH = PACKAGE_ROOT / "data" / "eval_cases.json"
 DEFAULT_RESULTS_PATH = PROJECT_ROOT / "docs" / "evaluation_results.json"
+RUNTIME_RESULTS_PATH = PROJECT_ROOT / "runtime" / "evaluation_results.json"
 
 
 def load_eval_cases(path: Path = EVAL_CASES_PATH) -> list[dict[str, Any]]:
