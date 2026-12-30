@@ -280,3 +280,33 @@ def test_review_regressions_planner_and_database(
     assert moved["specialty"] == "Cardiology"
     assert moved["slot_id"] != orig_cardio.slot_id
 
+    # 12. "Show cancelled appointments" must only list, never cancel an active visit
+    active_before = len(tmp_db.list_appointments(patient_id="PAT-1002", status="Scheduled"))
+    resp_show_cancelled = offline_orchestrator.run(
+        "Show cancelled appointments for Elena Vance.",
+        session_id="reg-show-cancelled",
+    )
+    assert [sg.action for sg in resp_show_cancelled.plan.sub_goals] == ["list_appointments"]
+    assert len(tmp_db.list_appointments(patient_id="PAT-1002", status="Scheduled")) == active_before
+
+    # 13. Precaution to avoid a prescribed medication must be flagged as an alert
+    resp_avoid = offline_orchestrator.run(
+        "Add note for Arthur Vance: avoid prescribed NSAID medication.",
+        session_id="reg-avoid-med",
+    )
+    assert resp_avoid.record_update_result["record_type"] == "alert"
+    assert resp_avoid.record_update_result["is_alert"] is True
+
+    # 14. Explicit lab entry mentioning a medication and "add labwork" must be filed as 'lab'
+    resp_lab_med = offline_orchestrator.run(
+        "Add lab result for Arthur Vance: trough level checked after medication.",
+        session_id="reg-lab-med",
+    )
+    assert resp_lab_med.record_update_result["record_type"] == "lab"
+
+    resp_labwork = offline_orchestrator.run(
+        "Add labwork for Arthur Vance: panel stable.",
+        session_id="reg-labwork",
+    )
+    assert resp_labwork.record_update_result["record_type"] == "lab"
+
