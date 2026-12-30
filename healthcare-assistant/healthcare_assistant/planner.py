@@ -103,10 +103,14 @@ class AgentPlanner:
         )
         explicit_book_verb = bool(re.search(r"\b(?:book|schedule)\b", lower))
 
-        wants_cancel = any(w in lower for w in ("cancel", "reschedule")) and bool(
+        wants_reschedule = bool(re.search(r"\breschedule\b", lower)) and bool(
             APPT_ID_RE.search(user_query) or "appointment" in lower
         )
-        wants_book = (
+        wants_cancel = wants_reschedule or (
+            bool(re.search(r"\bcancel\b", lower))
+            and bool(APPT_ID_RE.search(user_query) or "appointment" in lower)
+        )
+        wants_book = wants_reschedule or (
             (
                 explicit_book_verb
                 or any(
