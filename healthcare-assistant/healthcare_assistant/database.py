@@ -763,14 +763,15 @@ class HealthcareDatabase:
         preferred_date: str | None = None,
         limit: int = 20,
     ) -> list[DoctorSlot]:
+        today_iso = date.today().isoformat()
         query = """
             SELECT s.slot_id, s.doctor_id, d.full_name AS doctor_name, d.specialty,
                    s.slot_date, s.slot_time, s.is_booked
             FROM doctor_slots s
             JOIN doctors d ON d.doctor_id = s.doctor_id
-            WHERE s.is_booked = 0
+            WHERE s.is_booked = 0 AND s.slot_date >= ?
         """
-        params: list[Any] = []
+        params: list[Any] = [today_iso]
         if specialty:
             query += " AND LOWER(d.specialty) LIKE ?"
             params.append(f"%{specialty.lower()}%")
@@ -816,6 +817,8 @@ class HealthcareDatabase:
             ).fetchone()
             if not slot:
                 raise ValueError(f"Slot {slot_id} does not exist.")
+            if slot["slot_date"] < date.today().isoformat():
+                raise ValueError(f"Slot {slot_id} ({slot['slot_date']}) is in the past.")
             if slot["is_booked"]:
                 raise ValueError(f"Slot {slot_id} is already booked.")
 
