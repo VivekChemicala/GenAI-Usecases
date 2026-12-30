@@ -120,7 +120,7 @@ class AgentPlanner:
             APPT_ID_RE.search(user_query) or "appointment" in lower
         )
         wants_cancel = wants_reschedule or (
-            bool(re.search(r"\bcancel\b", lower))
+            bool(re.search(r"\bcancel(?:l?ing|l?ed|lation)?\b", lower))
             and bool(APPT_ID_RE.search(user_query) or "appointment" in lower)
         )
         wants_book = wants_reschedule or (
