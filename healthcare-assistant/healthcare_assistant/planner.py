@@ -107,6 +107,10 @@ class AgentPlanner:
                 "list appointments",
                 "show appointments",
                 "show scheduled appointments",
+                "show cancelled appointments",
+                "show canceled appointments",
+                "cancelled appointments",
+                "canceled appointments",
                 "upcoming appointments",
                 "check appointments",
                 "scheduled appointments",
@@ -120,7 +124,8 @@ class AgentPlanner:
             APPT_ID_RE.search(user_query) or "appointment" in lower
         )
         wants_cancel = wants_reschedule or (
-            bool(re.search(r"\bcancel(?:l?ing|l?ed|lation)?\b", lower))
+            not wants_list_appts
+            and bool(re.search(r"\bcancel(?:l?ing|lation)?\b", lower))
             and bool(APPT_ID_RE.search(user_query) or "appointment" in lower)
         )
         wants_book = wants_reschedule or (
