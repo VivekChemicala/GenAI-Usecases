@@ -88,32 +88,47 @@ class AgentPlanner:
         sub_goals: list[SubGoal] = []
         step = 1
 
+        wants_list_appts = any(
+            w in lower
+            for w in (
+                "list appointments",
+                "show appointments",
+                "show scheduled appointments",
+                "upcoming appointments",
+                "check appointments",
+                "scheduled appointments",
+                "my appointments",
+                "what appointments",
+            )
+        )
+        explicit_book_verb = bool(re.search(r"\b(?:book|schedule)\b", lower))
+
         wants_cancel = any(w in lower for w in ("cancel", "reschedule")) and bool(
             APPT_ID_RE.search(user_query) or "appointment" in lower
         )
-        wants_book = any(
-            w in lower
-            for w in (
-                "book",
-                "schedule",
-                "appointment",
-                "see a ",
-                "visit a ",
-                "nephrologist",
-                "cardiologist",
-                "endocrinologist",
-                "pulmonologist",
-                "neurologist",
+        wants_book = (
+            (
+                explicit_book_verb
+                or any(
+                    w in lower
+                    for w in (
+                        "appointment",
+                        "see a ",
+                        "visit a ",
+                        "nephrologist",
+                        "cardiologist",
+                        "endocrinologist",
+                        "pulmonologist",
+                        "neurologist",
+                    )
+                )
             )
-        ) and not (
-            any(w in lower for w in ("list", "show", "upcoming", "my appointments", "what appointments"))
-            and "book" not in lower
-            and "schedule" not in lower
-        ) and not wants_cancel
-
-        wants_list_appts = any(
-            w in lower
-            for w in ("list appointments", "show appointments", "upcoming appointments", "check appointments", "scheduled appointments")
+            and not (wants_list_appts and not explicit_book_verb)
+            and not (
+                any(w in lower for w in ("list", "show", "upcoming"))
+                and not explicit_book_verb
+            )
+            and not wants_cancel
         )
 
         wants_update = any(
