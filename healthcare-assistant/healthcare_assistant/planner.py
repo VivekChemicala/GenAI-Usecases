@@ -222,22 +222,26 @@ class AgentPlanner:
         if wants_update:
             rec_type = "note"
             is_alert = False
-            # Check explicit record-type labels first, then indirect clinical/unit cues
+            # 1. Explicit command/type prefix takes priority (e.g. "add labwork", "add medication")
             if "allergy" in lower or "allergic" in lower:
                 rec_type = "allergy"
                 is_alert = True
-            elif "alert" in lower:
+            elif "alert" in lower or re.search(r"\bavoid\b", lower):
                 rec_type = "alert"
                 is_alert = True
-            elif "medication" in lower or "prescribed" in lower:
+            elif re.search(r"\b(?:add|update|log|record)\s+lab(?:s|work|\s+record|\s+result)?\b", lower) or "labwork" in lower:
+                rec_type = "lab"
+            elif re.search(r"\b(?:add|update|log|record)\s+medication\b", lower):
                 rec_type = "medication"
+            elif re.search(r"\b(?:add|update|log|record)\s+diagnosis\b", lower):
+                rec_type = "diagnosis"
+            # 2. Fallback to general record-type keywords and clinical/unit cues
             elif re.search(r"\blabs?\b", lower):
                 rec_type = "lab"
+            elif "medication" in lower or "prescribed" in lower:
+                rec_type = "medication"
             elif "diagnosis" in lower or "diagnosed" in lower:
                 rec_type = "diagnosis"
-            elif "avoid" in lower:
-                rec_type = "alert"
-                is_alert = True
             elif (
                 "egfr" in lower
                 or "hba1c" in lower
