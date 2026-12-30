@@ -166,3 +166,75 @@ def test_offline_evaluation_suite() -> None:
     assert m["tool_success_rate"] == 100.0
     assert m["planner_action_recall"] >= 90.0
     assert m["qa_eval_accuracy"] >= 90.0
+
+
+def test_review_regressions_planner_and_database(
+    tmp_db: HealthcareDatabase,
+    offline_orchestrator: HealthcareAssistantOrchestrator,
+) -> None:
+    # 1. "Show scheduled appointments" must only list, never book
+    resp_list = offline_orchestrator.run(
+        "Show scheduled appointments for Elena Vance.", session_id="reg-list"
+    )
+    assert [sg.action for sg in resp_list.plan.sub_goals] == ["list_appointments"]
+
+    # 2. "Book a kidney specialist" must NOT match "kid" -> Sofia when Arthur is active
+    assert tmp_db.find_patient("Book a kidney specialist") is None
+    resp_kidney = offline_orchestrator.run(
+        "Book a kidney specialist",
+        session_id="reg-kidney",
+        active_patient_id="PAT-1001",
+    )
+    assert resp_kidney.patient is not None
+    assert resp_kidney.patient.patient_id == "PAT-1001"
+
+    # 3. Explicit specialist title overrides background clinical condition
+    resp_neuro = offline_orchestrator.run(
+        "Book a neurologist for Arthur Vance who has chronic kidney disease.",
+        session_id="reg-neuro",
+    )
+    assert resp_neuro.appointment_result is not None
+    assert resp_neuro.appointment_result["appointment"]["specialty"] == "Neurology"
+
+    # 4. Lab record with mg/dL must be classified as 'lab', not 'medication'
+    resp_lab = offline_orchestrator.run(
+        "Add lab record for Arthur Vance: serum creatinine 1.85 mg/dL.",
+        session_id="reg-lab",
+    )
+    assert resp_lab.record_update_result is not None
+    assert resp_lab.record_update_result["record_type"] == "lab"
+
+    # 5. Rescheduling cancels old visit AND books a replacement
+    resp_resched = offline_orchestrator.run(
+        "Reschedule appointment APT-100001 for Elena Vance.",
+        session_id="reg-resched",
+    )
+    actions = [sg.action for sg in resp_resched.plan.sub_goals]
+    assert "cancel_appointment" in actions and "book_appointment" in actions
+    assert resp_resched.appointment_result is not None
+    assert resp_resched.appointment_result["status"] == "booked"
+
+    # 6. Cancelled appointment cannot re-release or reclaim a slot after it is rebooked
+    slots = tmp_db.get_available_slots(specialty="Cardiology")
+    slot_id = slots[0].slot_id
+    first = tmp_db.book_appointment("PAT-1001", slot_id, "First booking")
+    tmp_db.update_appointment_status(first.appointment_id, "Cancelled")
+    second = tmp_db.book_appointment("PAT-1003", slot_id, "Rebooked slot")
+    # Re-cancelling old visit must NOT release second's slot
+    tmp_db.update_appointment_status(first.appointment_id, "Cancelled")
+    assert all(s.slot_id != slot_id for s in tmp_db.get_available_slots(specialty="Cardiology"))
+    # Reverting old visit back to Scheduled must raise ValueError
+    with pytest.raises(ValueError, match="no longer available"):
+        tmp_db.update_appointment_status(first.appointment_id, "Scheduled")
+    assert second.status == "Scheduled"
+
+    # 7. Past-date slots are excluded from discovery and rejected on booking
+    with tmp_db._connect() as conn:
+        conn.execute(
+            "INSERT INTO doctor_slots (slot_id, doctor_id, slot_date, slot_time, is_booked) "
+            "VALUES ('SLOT-PAST-1', 'DOC-201', '2020-01-01', '09:00', 0)"
+        )
+    assert all(s.slot_id != "SLOT-PAST-1" for s in tmp_db.get_available_slots(limit=200))
+    with pytest.raises(ValueError, match="in the past"):
+        tmp_db.book_appointment("PAT-1001", "SLOT-PAST-1", "Expired slot test")
+
