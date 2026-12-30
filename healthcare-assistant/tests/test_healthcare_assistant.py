@@ -238,3 +238,45 @@ def test_review_regressions_planner_and_database(
     with pytest.raises(ValueError, match="in the past"):
         tmp_db.book_appointment("PAT-1001", "SLOT-PAST-1", "Expired slot test")
 
+    # 8. "Process the cancellation of appointment ..." must cancel, not book
+    cardio_slot = tmp_db.get_available_slots(specialty="Cardiology")[0]
+    cardio_appt = tmp_db.book_appointment("PAT-1002", cardio_slot.slot_id, "Cardio consult")
+    resp_cancel_noun = offline_orchestrator.run(
+        f"Process the cancellation of appointment {cardio_appt.appointment_id} for Elena Vance.",
+        session_id="reg-cancel-noun",
+    )
+    assert [sg.action for sg in resp_cancel_noun.plan.sub_goals] == ["cancel_appointment"]
+    assert resp_cancel_noun.appointment_result["status"] == "cancelled"
+
+    # 9. "Add medication: potassium chloride" must be classified as 'medication', not 'lab'
+    resp_med = offline_orchestrator.run(
+        "Add medication for Arthur Vance: potassium chloride 10 mEq daily.",
+        session_id="reg-med-potassium",
+    )
+    assert resp_med.record_update_result is not None
+    assert resp_med.record_update_result["record_type"] == "medication"
+
+    # 10. Reschedule with mistyped appointment ID must NOT create an extra booking
+    before_count = len(tmp_db.list_appointments(patient_id="PAT-1002", status="Scheduled"))
+    resp_bad_resched = offline_orchestrator.run(
+        "Reschedule appointment APT-NOPE99 for Elena Vance.",
+        session_id="reg-bad-resched",
+    )
+    assert len(tmp_db.list_appointments(patient_id="PAT-1002", status="Scheduled")) == before_count
+    assert any(t.action == "book_appointment" and t.status == "failed" for t in resp_bad_resched.tool_traces)
+
+    # 11. Rescheduling a Cardiology visit for Elena (whose primary condition is Diabetes)
+    #     must preserve Cardiology specialty AND pick a different slot
+    orig_cardio = tmp_db.book_appointment(
+        "PAT-1002", tmp_db.get_available_slots(specialty="Cardiology")[0].slot_id, "Echo review"
+    )
+    resp_move = offline_orchestrator.run(
+        f"Reschedule appointment {orig_cardio.appointment_id} for Elena Vance.",
+        session_id="reg-move-cardio",
+    )
+    assert resp_move.appointment_result is not None
+    assert resp_move.appointment_result["status"] == "booked"
+    moved = resp_move.appointment_result["appointment"]
+    assert moved["specialty"] == "Cardiology"
+    assert moved["slot_id"] != orig_cardio.slot_id
+
