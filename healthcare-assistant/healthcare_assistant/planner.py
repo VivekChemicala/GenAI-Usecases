@@ -7,6 +7,15 @@ from healthcare_assistant.models import Patient, PlanOutput, PromptTrace, SubGoa
 from healthcare_assistant.prompts import PLANNER_SYSTEM_PROMPT
 
 
+SPECIALTY_EXPLICIT_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
+    ("Nephrology", ("nephrolog",)),
+    ("Cardiology", ("cardiolog",)),
+    ("Endocrinology", ("endocrinolog",)),
+    ("Pulmonology", ("pulmonolog",)),
+    ("Neurology", ("neurolog",)),
+    ("Internal Medicine", ("internal medicine", "internist", "primary care", "general doctor")),
+]
+
 SPECIALTY_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("Nephrology", ("nephrolog", "kidney", "ckd", "renal", "egfr", "dialysis")),
     ("Cardiology", ("cardiolog", "heart", "afib", "atrial fibrillation", "hfpef", "chest", "cardiac")),
@@ -22,6 +31,10 @@ DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
 def infer_specialty(text: str, patient: Patient | None = None) -> str:
     lower = text.lower()
+    # Explicit specialist/department request takes precedence over background clinical conditions
+    for specialty, keywords in SPECIALTY_EXPLICIT_KEYWORDS:
+        if any(k in lower for k in keywords):
+            return specialty
     for specialty, keywords in SPECIALTY_KEYWORDS:
         if any(k in lower for k in keywords):
             return specialty
