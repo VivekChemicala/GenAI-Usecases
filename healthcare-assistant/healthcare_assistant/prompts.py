@@ -33,6 +33,7 @@ Planning rules:
   * migraine / neuropathy / neurologist -> Neurology
   * general / primary care / checkup -> Internal Medicine
 - Order sub-goals sequentially with step_number starting at 1.
+- To reschedule an appointment, emit `cancel_appointment` FIRST, then `book_appointment` with `"is_reschedule": true` so the cancelled slot is excluded and a different slot is booked.
 - Only include actions the user actually requested (plus retrieve_history when clinically helpful).
 """
 

@@ -150,6 +150,7 @@ class HealthcareAssistantOrchestrator:
 
         cancelled_appt: dict[str, Any] | None = None
         cancel_failed = False
+        plan_has_cancel = any(s.action == "cancel_appointment" for s in plan.sub_goals)
 
         for sg in plan.sub_goals:
             t0 = time.perf_counter()
@@ -182,7 +183,7 @@ class HealthcareAssistantOrchestrator:
                 elif sg.action == "book_appointment":
                     if not patient:
                         raise ValueError("No patient identified for appointment booking.")
-                    is_reschedule = bool(params.get("is_reschedule", False))
+                    is_reschedule = bool(params.get("is_reschedule", False)) or plan_has_cancel
                     if is_reschedule and cancel_failed:
                         raise RuntimeError(
                             "Skipped replacement booking because cancelling the original appointment failed."
