@@ -277,25 +277,35 @@ class AgentPlanner:
             step += 1
 
         if wants_book:
-            specialty = infer_specialty(user_query, patient)
+            explicit_spec = ""
+            for spec_name, kws in SPECIALTY_EXPLICIT_KEYWORDS:
+                if any(k in lower for k in kws):
+                    explicit_spec = spec_name
+                    break
+            specialty = (
+                explicit_spec
+                if wants_reschedule
+                else infer_specialty(user_query, patient)
+            )
             date_match = DATE_RE.search(user_query)
             reason = (
                 f"{patient.primary_condition} specialist consultation"
                 if patient and patient.primary_condition
-                else f"{specialty} consultation"
+                else f"{specialty or 'Specialist'} consultation"
             )
             sub_goals.append(
                 SubGoal(
                     step_number=step,
                     action="book_appointment",
                     tool_name="doctor_schedule_api",
-                    description=f"Find an available {specialty} slot and book the appointment.",
+                    description=f"Find an available {specialty or 'matching specialist'} slot and book the appointment.",
                     parameters={
                         "specialty": specialty,
                         "preferred_date": date_match.group(1) if date_match else "",
                         "reason": reason,
+                        "is_reschedule": wants_reschedule,
                     },
-                    rationale=f"Automate slot discovery and booking with a {specialty} specialist.",
+                    rationale=f"Automate slot discovery and booking with a {specialty or 'matching'} specialist.",
                 )
             )
             step += 1

@@ -120,6 +120,7 @@ class HealthcareToolset:
         preferred_date: str = "",
         reason: str = "",
         memory_context: list[str] | None = None,
+        exclude_slot_id: str = "",
     ) -> dict[str, Any]:
         doctor_id = None
         if doctor_name:
@@ -134,6 +135,8 @@ class HealthcareToolset:
             preferred_date=preferred_date or None,
             limit=12,
         )
+        if exclude_slot_id:
+            slots = [s for s in slots if s.slot_id != exclude_slot_id]
         if not slots and preferred_date:
             # Retry without date constraint
             slots = self.db.get_available_slots(
@@ -141,6 +144,8 @@ class HealthcareToolset:
                 doctor_id=doctor_id,
                 limit=12,
             )
+            if exclude_slot_id:
+                slots = [s for s in slots if s.slot_id != exclude_slot_id]
         if not slots:
             return {
                 "status": "no_slots",

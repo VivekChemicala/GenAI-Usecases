@@ -148,6 +148,9 @@ class HealthcareAssistantOrchestrator:
         if not plan:
             return {}
 
+        cancelled_appt: dict[str, Any] | None = None
+        cancel_failed = False
+
         for sg in plan.sub_goals:
             t0 = time.perf_counter()
             params = sg.parameters or {}
@@ -179,13 +182,29 @@ class HealthcareAssistantOrchestrator:
                 elif sg.action == "book_appointment":
                     if not patient:
                         raise ValueError("No patient identified for appointment booking.")
+                    is_reschedule = bool(params.get("is_reschedule", False))
+                    if is_reschedule and cancel_failed:
+                        raise RuntimeError(
+                            "Skipped replacement booking because cancelling the original appointment failed."
+                        )
+                    specialty = str(params.get("specialty") or "")
+                    if not specialty and cancelled_appt:
+                        specialty = str(cancelled_appt.get("specialty") or "Internal Medicine")
+                    if not specialty:
+                        specialty = "Internal Medicine"
+                    exclude_slot = (
+                        str(cancelled_appt.get("slot_id") or "")
+                        if is_reschedule and cancelled_appt
+                        else ""
+                    )
                     appointment_result = self.tools.book_appointment(
                         patient=patient,
-                        specialty=str(params.get("specialty", "Internal Medicine")),
+                        specialty=specialty,
                         doctor_name=str(params.get("doctor_name", "")),
                         preferred_date=str(params.get("preferred_date", "")),
                         reason=str(params.get("reason", "")),
                         memory_context=memory_context,
+                        exclude_slot_id=exclude_slot,
                     )
                     if appointment_result.get("status") != "booked":
                         raise RuntimeError(appointment_result.get("message", "No slots available."))
@@ -206,8 +225,10 @@ class HealthcareAssistantOrchestrator:
                         str(params.get("appointment_id", "")), patient
                     )
                     if appointment_result.get("status") != "cancelled":
+                        cancel_failed = True
                         raise RuntimeError(appointment_result.get("message", "Cancellation failed."))
                     appt = appointment_result["appointment"]
+                    cancelled_appt = appt
                     out_summary = f"Cancelled {appt['appointment_id']} and freed slot {appt['slot_id']}."
 
                 elif sg.action == "search_medical_info":
