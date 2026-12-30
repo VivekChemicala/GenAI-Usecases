@@ -217,15 +217,24 @@ class AgentPlanner:
         if wants_update:
             rec_type = "note"
             is_alert = False
+            # Check explicit record-type labels first, then indirect clinical/unit cues
             if "allergy" in lower or "allergic" in lower:
                 rec_type = "allergy"
                 is_alert = True
-            elif "alert" in lower or "avoid" in lower:
+            elif "alert" in lower:
+                rec_type = "alert"
+                is_alert = True
+            elif "medication" in lower or "prescribed" in lower:
+                rec_type = "medication"
+            elif re.search(r"\blabs?\b", lower):
+                rec_type = "lab"
+            elif "diagnosis" in lower or "diagnosed" in lower:
+                rec_type = "diagnosis"
+            elif "avoid" in lower:
                 rec_type = "alert"
                 is_alert = True
             elif (
-                "lab" in lower
-                or "egfr" in lower
+                "egfr" in lower
                 or "hba1c" in lower
                 or "creatinine" in lower
                 or "potassium" in lower
@@ -234,15 +243,8 @@ class AgentPlanner:
                 or re.search(r"\bbp\b", lower)
             ):
                 rec_type = "lab"
-            elif (
-                "medication" in lower
-                or "started" in lower
-                or "prescribed" in lower
-                or bool(re.search(r"\b\d+\s*mg\b(?!\s*/)", lower))
-            ):
+            elif "started" in lower or bool(re.search(r"\b\d+\s*mg\b(?!\s*/)", lower)):
                 rec_type = "medication"
-            elif "diagnosis" in lower or "diagnosed" in lower:
-                rec_type = "diagnosis"
             sub_goals.append(
                 SubGoal(
                     step_number=step,
