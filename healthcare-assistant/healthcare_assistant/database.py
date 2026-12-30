@@ -114,6 +114,10 @@ class HealthcareDatabase:
                     FOREIGN KEY (slot_id) REFERENCES doctor_slots(slot_id) ON DELETE CASCADE
                 );
 
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_appointments_active_slot
+                ON appointments(slot_id)
+                WHERE status = 'Scheduled';
+
                 CREATE TABLE IF NOT EXISTS patient_memory (
                     memory_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     patient_id TEXT NOT NULL,
@@ -829,9 +833,17 @@ class HealthcareDatabase:
                 raise ValueError(f"Patient {patient_id} does not exist.")
 
             appt_id = f"APT-{uuid.uuid4().hex[:6].upper()}"
-            conn.execute(
-                "UPDATE doctor_slots SET is_booked = 1 WHERE slot_id = ?", (slot_id,)
+            today_iso = date.today().isoformat()
+            cur = conn.execute(
+                """
+                UPDATE doctor_slots
+                SET is_booked = 1
+                WHERE slot_id = ? AND is_booked = 0 AND slot_date >= ?
+                """,
+                (slot_id, today_iso),
             )
+            if cur.rowcount != 1:
+                raise ValueError(f"Slot {slot_id} is already booked.")
             conn.execute(
                 """
                 INSERT INTO appointments (
