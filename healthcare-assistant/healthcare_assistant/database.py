@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -623,10 +624,10 @@ class HealthcareDatabase:
                 return p
         for p in patients:
             first_name = p.full_name.split()[0].lower()
-            if len(first_name) >= 3 and f" {first_name}" in f" {lower}":
+            if len(first_name) >= 3 and re.search(rf"\b{re.escape(first_name)}\b", lower):
                 return p
 
-        # 3. Relationship tag synonyms
+        # 3. Relationship tag synonyms (word-boundary matched so e.g. 'kid' never matches 'kidney')
         rel_map = {
             "father": ("father", "dad", "papa"),
             "mother": ("mother", "mom", "mama"),
@@ -635,7 +636,7 @@ class HealthcareDatabase:
             "self": ("myself", "my own"),
         }
         for rel, keywords in rel_map.items():
-            if any(k in lower for k in keywords):
+            if any(re.search(rf"\b{re.escape(k)}\b", lower) for k in keywords):
                 for p in patients:
                     if p.relationship_tag.lower() == rel:
                         return p
